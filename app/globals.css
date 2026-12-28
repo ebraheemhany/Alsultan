@@ -1,0 +1,405 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./shadcn.css";
+
+/* dark: تمشي مع زرار الموقع مش مع إعداد الجهاز */
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-inter), var(--font-inter-cyrillic), var(--font-inter-latin-ext), var(--font-plex-arabic), system-ui, sans-serif;
+  --font-display: var(--font-playfair), serif;
+  --font-heading: var(--heading-family, var(--font-messiri-arabic), var(--font-messiri-latin), var(--font-messiri-cyrillic), system-ui, sans-serif);
+  /* ثابتين في المظهرين: الأقسام الغامقة والدهبي اللي فوقها */
+  --color-night: #0a2a33;
+  --color-gold: #dcb468;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-brand: var(--brand);
+  --color-success: var(--success);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+}
+
+/* نفس ألوان موقع مسار المنشور */
+:root {
+  --background: #fcfdfc;
+  --foreground: #0c2b34;
+  --border: #d9e3e3;
+  --muted: #eff4f4;
+  --muted-foreground: #4e666d;
+  --accent: #eff4f4;
+  --accent-foreground: #0c2b34;
+  --popover: #ffffff;
+  --popover-foreground: #0c2b34;
+  --primary: #dcb468;
+  --primary-foreground: #0a2a33;
+  /* الدهبي تباينه ضعيف كنص على الأبيض، فالنصوص والأيقونات بتستخدم brand */
+  --brand: #0f5e6b;
+  --success: #15803d;
+  --secondary: #e6efef;
+  --secondary-foreground: #0c2b34;
+  --card: #ffffff;
+  --card-foreground: #0c2b34;
+  --ring: #0f5e6b73;
+  --input: #f3f7f7;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  color-scheme: light;
+}
+
+.dark {
+  --background: #071a20;
+  --foreground: #f1f6f6;
+  --border: #1f3d46;
+  --muted: #0f2a32;
+  --muted-foreground: #a3b8bd;
+  --accent: #dcb46824;
+  --accent-foreground: #e3c07f;
+  --popover: #0d262e;
+  --popover-foreground: #f5f5f5;
+  --primary: #dcb468;
+  --primary-foreground: #0a2a33;
+  --brand: #e3c07f;
+  --success: #4ade80;
+  --secondary: #0d262e;
+  --secondary-foreground: #f5f5f5;
+  --card: #0d262e;
+  --card-foreground: #f5f5f5;
+  --ring: #c9a96e99;
+  --input: #12323b;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
+  body {
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    background: var(--background);
+    color: var(--foreground);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  button {
+    color: inherit;
+  }
+
+  input,
+  textarea,
+  select {
+    color: var(--foreground);
+  }
+
+  input,
+  textarea,
+  select {
+    background-color: var(--input);
+    border-color: var(--border);
+  }
+
+  :lang(pl) {
+    --heading-family: var(--font-playfair), var(--font-playfair-latin-ext), var(--font-messiri-arabic), serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: #dcb46859;
+    color: var(--foreground);
+  }
+}
+
+/* عرض موحد لكل أقسام الموقع */
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 80rem;
+  padding-inline: 1rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+
+  @media (width >= 64rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* حركة العربيات والطيارة مع التمرير */
+@keyframes drive-in {
+  from { transform: translateX(9rem); }
+}
+@keyframes rise-in {
+  from { transform: translateY(45%); }
+}
+@keyframes page-road {
+  to { transform: scaleX(1); }
+}
+@keyframes page-car {
+  to { transform: translateX(calc((100% - 2.75rem) * var(--dir))); }
+}
+.page-road {
+  transform: scaleX(0);
+}
+@supports (animation-timeline: scroll()) {
+  .page-road {
+    animation: page-road linear both;
+    animation-timeline: scroll(root);
+  }
+  .page-car {
+    animation: page-car linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .drive-in {
+      animation: drive-in linear both;
+      animation-timeline: view();
+      animation-range: entry cover 32%;
+    }
+    .rise-in {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 50%;
+    }
+  }
+}
+
+/*
+ * مشهد مميزات الخدمة (components/sections/Journey.tsx).
+ * --p من 0 (غروب) لـ 1 (ليل). القيمة الأصلية 1 عشان المشهد يبان كامل من غير جافاسكريبت.
+ */
+.journey {
+  --p: 1;
+  --horizon: 24%;
+  --city: 0.62;
+  --sun: min(78vw, 38svh);
+  --sun-start: 36%;
+  --drift: 5%;
+  --shift: calc((0.5 - var(--p)) * var(--facing));
+  position: relative;
+}
+/* موبايل قصير: الشمس تفضل تحت الكلام */
+@media (width < 48rem) and (height < 46rem) {
+  .journey {
+    --sun: 30svh;
+    --sun-start: 56%;
+  }
+}
+@media (width >= 48rem) {
+  .journey {
+    --city: 0.8;
+    --sun: min(34rem, 58svh);
+    --sun-start: 22%;
+    --drift: 14%;
+  }
+}
+@media (width >= 100rem) {
+  .journey {
+    --city: 1;
+  }
+}
+@media (width >= 160rem) {
+  .journey {
+    --city: 1.4;
+  }
+}
+.journey-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: 100svh;
+  min-height: 42rem;
+}
+@media (min-height: 42rem) and (prefers-reduced-motion: no-preference) {
+  .journey {
+    height: 230svh;
+  }
+  .journey-stage {
+    position: sticky;
+    top: 0;
+  }
+}
+.journey-night {
+  opacity: clamp(0, (var(--p) - 0.25) * 2, 1);
+}
+.journey-dusk {
+  background: linear-gradient(to bottom, #0a2a33, #14525e 38%, #4d7470 56%, #d79a55 70%, #f3c983 77%);
+}
+.journey-nightfall {
+  background: linear-gradient(to bottom, #061c23, #0a2a33 40%, #14505c 66%, #2f7078 77%);
+}
+.journey-stars {
+  background-image:
+    radial-gradient(circle, #fff 1px, transparent 1.6px), radial-gradient(circle, #ffffffb3 0.8px, transparent 1.4px),
+    radial-gradient(circle, #f3cf87 1.2px, transparent 1.8px);
+  background-position: 20px 30px, 90px 110px, 200px 60px;
+  background-size: 190px 170px, 130px 210px, 370px 290px;
+  mask-image: linear-gradient(#000, transparent);
+}
+.journey-sun {
+  bottom: var(--horizon);
+  width: var(--sun);
+  aspect-ratio: 1;
+  background: linear-gradient(to bottom, #ffe2a6, #dcb468 60%, #c98343);
+  box-shadow: 0 0 120px 30px #f0b86866;
+  transform: translate(-50%, calc(var(--sun-start) + var(--p) * (56% - var(--sun-start))));
+}
+.journey-plane {
+  top: 15%;
+  transform: translate(calc(-50% - var(--shift) * 160vw), calc(var(--p) * 24svh)) rotate(calc(var(--facing) * 5deg));
+}
+.journey-far {
+  bottom: var(--horizon);
+  transform-origin: 50% 100%;
+  transform: translateX(calc(-50% + var(--shift) * 320px)) scale(var(--city));
+}
+.journey-near {
+  bottom: var(--horizon);
+  transform-origin: 50% 100%;
+  transform: translateX(calc(-50% + var(--shift) * 1000px * var(--city))) scale(var(--city));
+}
+.journey-ground {
+  height: var(--horizon);
+  border-top: 3px solid #dcb46880;
+  background: linear-gradient(to bottom, #0b2c35, #061b21 55%, #0a2a33);
+}
+.journey-lane {
+  inset-inline: -2000px;
+  background: repeating-linear-gradient(90deg, #dcb468 0 70px, transparent 70px 140px);
+  transform: translateX(calc(var(--shift) * 2600px));
+}
+.journey-car {
+  bottom: 4%;
+  width: min(40rem, 88vw, 66svh);
+  aspect-ratio: 1280 / 751;
+  transform: translateX(calc(-50% - var(--shift) * var(--drift)));
+}
+.journey-lamp {
+  width: 26%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, #fff 0 5%, #fff3d0cc 12%, #ffe2a64d 32%, transparent 68%);
+  mix-blend-mode: screen;
+  translate: -50% -50%;
+}
+.journey-beam {
+  top: 52%;
+  left: 50%;
+  width: 130%;
+  height: 52%;
+  filter: blur(14px);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--facing));
+}
+.journey-beam::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #fff0c499, transparent 90%);
+  clip-path: polygon(0 18%, 100% 0, 100% 100%, 0 46%);
+  content: "";
+}
+.journey-stop {
+  --on: clamp(0, (var(--p) - var(--at)) * 12, 1);
+  opacity: calc(0.72 + var(--on) * 0.28);
+}
+.journey-lit {
+  opacity: var(--on);
+  transform: scale(calc(0.5 + var(--on) * 0.5));
+  box-shadow: 0 0 28px #dcb46880;
+}
+
+/* الخريطة بألوان الموقع */
+.map-view {
+  background: var(--secondary);
+  font-family: var(--font-sans);
+}
+.map-pin {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  rotate: -45deg;
+  border: 3px solid #0a2a33;
+  border-radius: 50% 50% 50% 0;
+  background: #dcb468;
+  color: #0a2a33;
+  font: 700 16px var(--font-inter), sans-serif;
+  box-shadow: 0 6px 14px #0a2a3366;
+}
+.map-pin > b {
+  rotate: 45deg;
+}
+.map-pin-b {
+  border-color: #dcb468;
+  background: #0a2a33;
+  color: #dcb468;
+}
+.map-view .maplibregl-ctrl-attrib {
+  background-color: color-mix(in srgb, var(--card) 88%, transparent) !important;
+  color: var(--muted-foreground);
+  font-size: 0.6875rem;
+}
+.map-view .maplibregl-ctrl-attrib a {
+  color: inherit;
+}
+.dark .map-view .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}
+.map-view .maplibregl-cooperative-gesture-screen {
+  background: #0a2a33b3;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
