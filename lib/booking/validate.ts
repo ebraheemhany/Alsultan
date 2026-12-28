@@ -15,7 +15,7 @@ export type BookingError =
   | "tooManyPassengers";
 export type BookingErrors = Partial<Record<keyof BookingRequest, BookingError>>;
 
-const isPhone = (value: string) => {
+export const isPhone = (value: string) => {
   const { length } = toDigits(value);
   return length >= 8 && length <= 15;
 };

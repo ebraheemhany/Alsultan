@@ -2,6 +2,10 @@ import { FarSkyline, NearSkyline } from "@/components/sections/Skyline";
 import type { Car } from "@/lib/admin/cars";
 import type { Sky } from "@/lib/admin/time";
 
+/** زرار أيقونة فوق المشهد */
+export const glassButton =
+  "flex h-12 w-12 items-center justify-center rounded-full bg-white/12 text-white backdrop-blur-sm transition-colors hover:bg-white/20";
+
 /** مشهد القاهرة ورا رأس الصفحة: السما حسب الوقت، والمدينة، والطريق */
 export function Scene({ sky, className = "", children }: { sky: Sky; className?: string; children: React.ReactNode }) {
   return (

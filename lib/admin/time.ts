@@ -1,4 +1,4 @@
-import { fromDateKey } from "@/lib/format";
+import { formatShortDate, formatTime, fromDateKey } from "@/lib/format";
 import { cairoNow } from "@/lib/booking/validate";
 
 export type Sky = "day" | "dusk" | "night";
@@ -21,6 +21,13 @@ function fromMinutes(minutes: number): string {
 }
 
 export const sinceIso = (iso: string) => fromMinutes((new Date(iso).getTime() - Date.now()) / 60_000);
+
+/** وقت التسجيل بتوقيت القاهرة، والسنة لو مش السنة دي */
+export function moment(iso: string): string {
+  const [date, time] = cairoNow(new Date(iso)).split(" ");
+  const year = date.slice(0, 4);
+  return `${formatShortDate(date, "ar")}${year === cairoNow().slice(0, 4) ? "" : ` ${year}`}، ${formatTime(time, "ar")}`;
+}
 
 /** الوقت الباقي على معاد بتوقيت القاهرة */
 export function untilTrip(date: string, time: string): string {

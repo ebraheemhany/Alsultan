@@ -15,7 +15,7 @@ export interface Admin {
 }
 
 // اللي في قاعدة البيانات بصمة الكود مش الكود نفسه
-const fingerprint = (token: string) => createHash("sha256").update(token).digest("hex");
+export const fingerprint = (token: string) => createHash("sha256").update(token).digest("hex");
 
 export async function startSession(userId: number) {
   const token = randomBytes(32).toString("base64url");
@@ -55,9 +55,9 @@ export const currentAdmin = cache(async (): Promise<Admin | null> => {
   return user ? { id: Number(user.id), name: String(user.name), email: String(user.email) } : null;
 });
 
-/** لازم تتنادى في أول كل صفحة وكل action في الداشبورد */
+/** لازم تتنادى في أول كل صفحة وكل action في الداشبورد. أول مرة بتفتح إنشاء الحساب */
 export async function requireAdmin(): Promise<Admin> {
-  return (await currentAdmin()) ?? redirect("/admin/login");
+  return (await currentAdmin()) ?? redirect((await hasAdmins()) ? "/admin/login" : "/admin/setup");
 }
 
 export const hasAdmins = async () => (await rows("SELECT 1 FROM users LIMIT 1")).length > 0;

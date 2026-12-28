@@ -30,7 +30,7 @@ const upload = z.string().regex(uploaded, "رابط الصورة غير صحيح
 
 const reserved = [
   ...routing.locales,
-  "admin", "api", "media", "image", "fleet", "booking", "about-us", "contact-us", "privacy-policy", "terms-conditions", "credits",
+  "admin", "api", "media", "image", "fleet", "booking", "about-us", "contact-us", "privacy-policy", "terms-conditions", "credits", "account",
 ];
 export const slugSchema = z
   .string()
@@ -123,4 +123,12 @@ export const siteSchema: z.ZodType<SiteSettings> = z.object({
   }),
   cities: z.number("عدد المدن: اكتب رقمًا").int().min(1).max(500),
   photos: z.partialRecord(z.enum(["giza", "felucca", "philae", "nile", "limousine", "cairo"]), upload),
+});
+
+export const offerSchema = z.object({
+  title: z.string().trim().min(3, "اكتب عنوان العرض").max(100, "العنوان أطول من 100 حرف"),
+  titleEn: z.string().trim().max(100, "العنوان بالإنجليزية أطول من 100 حرف"),
+  text: z.string().trim().max(600, "التفاصيل أطول من 600 حرف"),
+  textEn: z.string().trim().max(600, "التفاصيل بالإنجليزية أطول من 600 حرف"),
+  expiresOn: z.union([z.literal(""), z.iso.date()], "آخر يوم للعرض: التاريخ غير صحيح"),
 });

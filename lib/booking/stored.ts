@@ -1,7 +1,8 @@
 import type { BookingRequest } from "./types";
 
+/** المسموح بيه من الموقع. admin للحجز اللي الشركة ضافته من الداشبورد */
 export const BOOKING_SOURCES = ["site", "whatsapp"] as const;
-export type BookingSource = (typeof BOOKING_SOURCES)[number];
+export type BookingSource = (typeof BOOKING_SOURCES)[number] | "admin";
 
 /** اللي المتصفح بيبعته لـ /api/bookings */
 export interface BookingSubmission {
@@ -16,6 +17,8 @@ export interface BookingSubmission {
 /** المراحل بترتيب الشغل: طلب جديد، اتبعت له السعر، اتأكد، الرحلة خلصت، أو اتلغى */
 export const BOOKING_STATUSES = ["new", "quoted", "confirmed", "completed", "cancelled"] as const;
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];
+/** لسه محتاجة شغل من الشركة */
+export const isOpen = (status: BookingStatus) => status !== "completed" && status !== "cancelled";
 export const isBookingStatus = (value: unknown): value is BookingStatus =>
   BOOKING_STATUSES.includes(value as BookingStatus);
 
@@ -31,14 +34,36 @@ export interface BookingFollowUp {
 /** الحجز زي ما الداشبورد بتعرضه */
 export interface StoredBooking extends BookingSubmission, BookingFollowUp {
   createdAt: string;
+  /** آخر خطوة من الشركة على الحجز */
+  updatedAt: string;
   /** اسم العربية وقت الحجز، عشان يفضل معروف لو اتحذفت من الأسطول */
   vehicleName: string;
+  /** رقم العميل بصيغة واتساب، أو "" لو ماكتبش رقمه */
+  customer: string;
+}
+
+/** سطر العميل في صفحة العملاء */
+export interface CustomerSummary {
+  customer: string;
+  name: string;
+  /** آخر طلب، أو وقت فتح الحساب لو لسه ماطلبش */
+  lastSeen: string;
+  total: number;
+  open: number;
+  completed: number;
+  /** مجموع أسعار الرحلات المكتملة بالجنيه */
+  paid: number;
+  /** عنده حساب في الموقع */
+  registered: boolean;
 }
 
 export interface BookingEvent {
   at: string;
   author: string;
   text: string;
+}
+export interface CustomerEvent extends BookingEvent {
+  reference: string;
 }
 
 // من غير الحروف والأرقام اللي بتتلخبط في القراءة (0 O 1 I)

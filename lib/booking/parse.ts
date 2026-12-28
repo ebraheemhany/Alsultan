@@ -62,16 +62,22 @@ function parseRequest(value: unknown): BookingRequest {
   };
 }
 
+/** null لو فيها حاجة غلط */
+export function parseBooking(value: unknown): BookingRequest | null {
+  try {
+    return parseRequest(value);
+  } catch (error) {
+    if (error instanceof Invalid) return null;
+    throw error;
+  }
+}
+
 /** بيتأكد من شكل البيانات اللي جاية من المتصفح. null لو فيها حاجة غلط */
 export function parseSubmission(value: unknown): BookingSubmission | null {
   if (!isObject(value) || !isReference(value.reference)) return null;
   const source = BOOKING_SOURCES.find((item) => item === value.source);
   const currency = CURRENCIES.find((item) => item === value.currency);
   if (!source || !currency || !hasLocale(routing.locales, value.locale)) return null;
-  try {
-    return { reference: value.reference, source, currency, locale: value.locale, booking: parseRequest(value.booking) };
-  } catch (error) {
-    if (error instanceof Invalid) return null;
-    throw error;
-  }
+  const booking = parseBooking(value.booking);
+  return booking && { reference: value.reference, source, currency, locale: value.locale, booking };
 }

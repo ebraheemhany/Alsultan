@@ -38,7 +38,9 @@ export function DateField({
   const locale = asLocale(useLocale());
   const [open, setOpen] = useState(false);
   const selected = value ? fromDateKey(value) : undefined;
-  const firstDay = fromDateKey(min || cairoNow().slice(0, 10));
+  const today = cairoNow().slice(0, 10);
+  const first = min || today;
+  const firstDay = fromDateKey(first);
 
   const isBar = variant === "bar";
   const icon = (
@@ -66,7 +68,7 @@ export function DateField({
             locale={calendarLocales[locale]}
             dir={locale === "ar" ? "rtl" : "ltr"}
             selected={selected}
-            defaultMonth={selected ?? firstDay}
+            defaultMonth={selected ?? (first < today ? fromDateKey(today) : firstDay)}
             disabled={{ before: firstDay }}
             onSelect={(date) => {
               if (!date) return;

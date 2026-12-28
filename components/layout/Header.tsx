@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { CarFront, Globe, House, Info, Menu, Phone, X } from "lucide-react";
+import { CarFront, Globe, House, Info, Menu, Phone, UserRound, X } from "lucide-react";
 import { serviceIcons } from "@/components/serviceIcons";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -11,7 +11,7 @@ import { useCurrency } from "@/lib/currency";
 import type { ServiceLink } from "@/lib/data/services";
 import { languageOf } from "@/lib/languages";
 import { asLocale } from "@/lib/seo";
-import { SEAL } from "./Brand";
+import { SEAL, Shield } from "./Brand";
 import { LanguageCurrencyDialog } from "./LanguageCurrencyDialog";
 import { SocialLinks } from "./SocialLinks";
 
@@ -56,6 +56,7 @@ export function Header({ services }: { services: ServiceLink[] }) {
     })),
     { href: "/about-us", label: t("about"), icon: Info },
     { href: "/contact-us", label: t("contact"), icon: Phone },
+    { href: "/account", label: t("account"), icon: UserRound },
   ];
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
@@ -87,22 +88,10 @@ export function Header({ services }: { services: ServiceLink[] }) {
         {tCommon("skip")}
       </a>
 
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 top-full -mt-px flex origin-top transition duration-500 ${
-          showShield ? "" : "scale-y-0 opacity-0"
-        }`}
-      >
-        <span className="h-0.5 flex-1 bg-gold" />
-        <svg viewBox="0 0 360 56" className="hidden h-14 w-90 shrink-0 overflow-visible xl:block">
-          <path
-            d="M0 1H62C118 1 136 28 180 53C224 28 242 1 298 1H360"
-            className="fill-night stroke-gold"
-            strokeWidth="2"
-          />
-        </svg>
-        <span className="h-0.5 flex-1 bg-gold" />
-      </div>
+      <Shield
+        className={`origin-top transition duration-500 ${showShield ? "" : "scale-y-0 opacity-0"}`}
+        shieldClass="hidden xl:block"
+      />
 
       {/* العربية بتمشي على الخط مع التمرير */}
       <div
@@ -174,6 +163,17 @@ export function Header({ services }: { services: ServiceLink[] }) {
             "hidden h-10 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors hover:bg-current/10 sm:flex",
             "h-4 w-4",
           )}
+          <Link
+            href="/account"
+            aria-label={t("account")}
+            title={t("account")}
+            aria-current={isActive("/account") ? "page" : undefined}
+            className={`hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-current/10 sm:flex ${
+              isActive("/account") ? "text-gold" : ""
+            }`}
+          >
+            <UserRound className="h-5 w-5" />
+          </Link>
           <Link
             href="/booking"
             className="flex h-10 items-center rounded-full bg-primary px-5 text-sm font-semibold whitespace-nowrap lg:max-xl:px-4 text-primary-foreground transition-colors hover:bg-primary/85 max-[400px]:px-3 max-[400px]:text-xs"

@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import Form from "next/form";
 import Link from "next/link";
-import { Download, Search, X } from "lucide-react";
+import { Download, Plus, X } from "lucide-react";
 import { TicketList } from "@/components/admin/Ticket";
-import { EmptyState, inputClass, PageHeader, quietButton } from "@/components/admin/ui";
+import { EmptyState, PageHeader, Pagination, primaryButton, quietButton, SearchForm } from "@/components/admin/ui";
 import { filterQuery, readFilter, type SearchParams } from "@/lib/admin/filter";
 import { periodLabels, statusLabels } from "@/lib/admin/labels";
 import { requireAdmin } from "@/lib/auth/session";
-import { BOOKING_PERIODS, countBookings, listBookings } from "@/lib/booking/store";
+import { BOOKING_PERIODS, countBookings, listBookings, periodRange } from "@/lib/booking/store";
 import { BOOKING_STATUSES } from "@/lib/booking/stored";
 
 export const metadata: Metadata = { title: "الحجوزات" };
@@ -29,26 +28,20 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageHeader title="الحجوزات">
+        <Link href="/admin/bookings/new" className={primaryButton}>
+          <Plus className="h-4 w-4" />
+          إضافة حجز
+        </Link>
         <a href={`/admin/bookings/export${filterQuery(filter)}`} download className={quietButton}>
           <Download className="h-4 w-4" />
           تنزيل Excel
         </a>
       </PageHeader>
 
-      <Form action="/admin/bookings" className="relative">
+      <SearchForm action="/admin/bookings" search={filter.search} label="بحث في الحجوزات" placeholder="ابحث بالاسم أو الهاتف أو رقم الحجز أو العنوان">
         {filter.status && <input type="hidden" name="status" value={filter.status} />}
         {filter.period && <input type="hidden" name="period" value={filter.period} />}
-        <Search className="pointer-events-none absolute start-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <input
-          key={filter.search}
-          type="search"
-          name="q"
-          defaultValue={filter.search}
-          aria-label="بحث في الحجوزات"
-          placeholder="ابحث بالاسم أو الهاتف أو رقم الحجز أو العنوان"
-          className={`${inputClass} h-13 rounded-full! ps-11`}
-        />
-      </Form>
+      </SearchForm>
 
       <nav aria-label="حالة الحجز" className="mt-5 flex gap-1 overflow-x-auto rounded-full bg-night p-1.5 text-white [scrollbar-width:none] dark:bg-card">
         {[undefined, ...BOOKING_STATUSES].map((status) => {
@@ -88,7 +81,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
       </div>
 
       {records.length > 0 ? (
-        <TicketList records={records} />
+        <TicketList records={records} from={periodRange(filter.period)?.[0]} />
       ) : (
         <EmptyState>
           {filtered ? (
@@ -104,23 +97,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
         </EmptyState>
       )}
 
-      {pages > 1 && (
-        <nav aria-label="الصفحات" className="mt-5 flex items-center justify-center gap-4 text-sm">
-          {page > 1 && (
-            <Link href={`/admin/bookings${filterQuery(filter, page - 1)}`} className={quietButton}>
-              السابق
-            </Link>
-          )}
-          <span className="text-muted-foreground">
-            صفحة {page} من {pages}
-          </span>
-          {page < pages && (
-            <Link href={`/admin/bookings${filterQuery(filter, page + 1)}`} className={quietButton}>
-              التالي
-            </Link>
-          )}
-        </nav>
-      )}
+      <Pagination page={page} pages={pages} href={(next) => `/admin/bookings${filterQuery(filter, next)}`} />
     </>
   );
 }

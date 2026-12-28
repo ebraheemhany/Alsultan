@@ -38,6 +38,70 @@
   width: 2px;
   background: repeating-linear-gradient(#dcb46880 0 8px, transparent 8px 15px);
 }
+.road-moving {
+  animation: road-run 0.5s linear infinite;
+}
+@keyframes road-run {
+  to { background-position-y: 15px; }
+}
+
+/*
+ * صفحات الدخول (app/admin/(auth)/layout.tsx). على الشاشات الكبيرة اللوحة يمين،
+ * ومقاس الصورة ومكانها محسوبين بحيث السائق يقف جنب اللوحة على طول، مش وراها.
+ */
+.auth {
+  --panel: 27rem;
+  --edge: clamp(2rem, (100vw - 92rem) / 2, 12vw);
+  --photo: clamp(11rem, 36svh, 24rem);
+  background-image: radial-gradient(60rem 42rem at 78% 55%, #14606d99, transparent);
+}
+.auth-container {
+  width: 100%;
+  padding-inline: 1rem;
+}
+.auth-main {
+  padding-block: calc(var(--photo) - 3.5rem) 2rem;
+}
+.auth-panel {
+  width: 100%;
+  max-width: var(--panel);
+}
+.auth-photo {
+  position: absolute;
+  inset: 4rem 0 auto;
+  height: var(--photo);
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+@media (width >= 40rem) {
+  .auth-photo {
+    top: 5rem;
+  }
+}
+@media (width >= 64rem) {
+  .auth-container {
+    padding-inline: var(--edge);
+  }
+  .auth-main {
+    padding-block: 3.5rem;
+  }
+  .auth-photo {
+    /* المسافة الفاضية شمال اللوحة. السائق بينتهي عند 88.5% من عرض الصورة */
+    --free: calc(100vw - var(--edge) - var(--panel) - 1rem);
+    --width: max(var(--free) / 0.84, (100svh - 5rem) * 1.2);
+    inset: 5rem auto auto calc(var(--free) - var(--width) * 0.885);
+    width: var(--width);
+    height: auto;
+    aspect-ratio: 1920 / 1088;
+    mask-image: linear-gradient(#000 70%, transparent 97%), linear-gradient(to left, transparent, #000 20%);
+    mask-composite: intersect;
+  }
+}
+/* المتصفح بيلوّن الخانة أزرق فاتح لما يملاها لوحده */
+.auth-input:autofill {
+  background-clip: text;
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
+}
 @media (prefers-reduced-motion: no-preference) {
   .scene-sun {
     animation: scene-sunrise 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;

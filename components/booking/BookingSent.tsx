@@ -35,7 +35,12 @@ export function BookingSent({
             {reference}
           </p>
         </div>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <p className="mt-5">
+          <Link href={`/account?booking=${reference}`} className="font-semibold text-brand underline-offset-4 hover:underline">
+            {t("trackBooking")}
+          </Link>
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
           <a
             href={url}
             target="_blank"

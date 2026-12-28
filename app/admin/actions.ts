@@ -7,12 +7,20 @@ import { IntlMessageFormat } from "intl-messageformat";
 import { z } from "zod";
 import { hasLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
-import { destinationSchema, legalSchema, serviceSchema, siteSchema, vehicleSchema } from "@/lib/admin/schemas";
+import { addOffer, createLink, deleteOffer, getAccount, lastContact } from "@/lib/account/store";
+import { destinationSchema, legalSchema, offerSchema, serviceSchema, siteSchema, vehicleSchema } from "@/lib/admin/schemas";
+import { vehicleChoices } from "@/lib/admin/cars";
+import { bookingChanges } from "@/lib/admin/changes";
 import { statusLabels } from "@/lib/admin/labels";
+import { startFirstAdmin } from "@/lib/auth/firstAdmin";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
+import { adminPasswordHint, MIN_ADMIN_PASSWORD } from "@/lib/auth/rules";
 import { endOtherSessions, endSession, hasAdmins, requireAdmin, startSession } from "@/lib/auth/session";
-import { deleteBooking, getBooking, updateBooking } from "@/lib/booking/store";
-import { BOOKING_STATUSES, type BookingFollowUp } from "@/lib/booking/stored";
+import { parseBooking } from "@/lib/booking/parse";
+import { addBookingEvent, deleteBooking, getBooking, getBookingEvents, rewriteBooking, saveBooking, updateBooking } from "@/lib/booking/store";
+import { BOOKING_STATUSES, isReference, type BookingFollowUp, type StoredBooking } from "@/lib/booking/stored";
+import type { BookingRequest } from "@/lib/booking/types";
+import { validateBooking } from "@/lib/booking/validate";
 import { getDestinationItems } from "@/lib/data/destinations";
 import { getVehicleItems } from "@/lib/data/fleet";
 import { saveItems, saveSetting, type Collection, type Item } from "@/lib/data/items";
@@ -21,6 +29,8 @@ import { getServiceItems } from "@/lib/data/services";
 import { flatten, getDefaultMessages, getTextOverrides, type TextOverrides } from "@/lib/data/texts";
 import { rows, run, withinLimit } from "@/lib/db";
 import { clientAddress } from "@/lib/request";
+import { pageUrl } from "@/lib/seo";
+import { whatsappLink } from "@/lib/site";
 
 /** كل عملية بترجع رسالة خطأ تتعرض للأدمن، أو {} لو تمت */
 export interface Result {
@@ -32,7 +42,7 @@ const firstIssue = (error: z.ZodError): Result => ({ error: error.issues[0]?.mes
 
 // ---------- الدخول ----------
 
-const passwordSchema = z.string().min(10, "كلمة السر: 10 حروف على الأقل").max(200);
+const passwordSchema = z.string().min(MIN_ADMIN_PASSWORD, `كلمة السر: ${adminPasswordHint}`).max(200);
 const accountSchema = z.object({
   name: z.string().trim().min(2, "اكتب الاسم").max(80),
   email: z.email("البريد الإلكتروني غير صحيح").trim().toLowerCase().max(200),
@@ -70,16 +80,7 @@ export async function createFirstAdmin(_: Result, form: FormData): Promise<Resul
   }
   const account = accountSchema.safeParse(Object.fromEntries(form));
   if (!account.success) return firstIssue(account.error);
-  const { name, email, password } = account.data;
-  const added = await run(
-    `INSERT INTO users (name, email, password, created_at)
-     SELECT ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM users)`,
-    [name, email, await hashPassword(password), new Date().toISOString()],
-  );
-  if (!added) redirect("/admin/login");
-  const [user] = await rows("SELECT id FROM users WHERE email = ?", [email]);
-  await startSession(Number(user.id));
-  redirect("/admin");
+  redirect((await startFirstAdmin(account.data)) ? "/admin" : "/admin/login");
 }
 
 export async function addAdmin(input: { name: string; email: string; password: string }): Promise<Result> {
@@ -143,6 +144,64 @@ export async function saveFollowUp(reference: string, input: BookingFollowUp): P
     before.note !== after.note && "تعديل الملاحظات",
   ].filter((change) => change !== false);
   if (changes.length > 0) await updateBooking(reference, after, admin.name, changes);
+  revalidatePath("/admin", "layout");
+  return {};
+}
+
+export interface BookingInput {
+  /** لغة العميل، ورسايل واتساب الجاهزة بتتكتب بيها */
+  locale: string;
+  booking: BookingRequest;
+}
+const invalidBooking: Result = { error: "راجع بيانات الحجز، فيها خانة ناقصة أو غير صحيحة." };
+
+/** null لو فيها حاجة غلط. نفس قواعد الموقع، بس الموعد ممكن يكون فات */
+async function checkBooking(input: BookingInput, before: StoredBooking | null) {
+  const booking = parseBooking(input.booking);
+  if (!booking || !hasLocale(routing.locales, input.locale)) return null;
+  const vehicle = booking.vehicle ? (await vehicleChoices(before)).find(({ slug }) => slug === booking.vehicle) : null;
+  if (vehicle === undefined) return null;
+  const errors = validateBooking(booking, { seats: vehicle?.seats, contact: before?.source !== "whatsapp", now: "" });
+  if (Object.keys(errors).length > 0) return null;
+  // الاسم وقت الحجز بيفضل زي ما هو طول ما العربية نفسها ماتغيرتش
+  const vehicleName = before?.booking.vehicle === booking.vehicle ? before.vehicleName : (vehicle?.name.ar ?? "");
+  return { booking, locale: input.locale, vehicleName };
+}
+
+/** حجز جه بالتليفون. الرقم من المتصفح، فإعادة المحاولة مابتسجلش حجزين */
+export async function addBooking(reference: string, input: BookingInput): Promise<Result> {
+  const admin = await requireAdmin();
+  const checked = isReference(reference) ? await checkBooking(input, null) : null;
+  if (!checked) return invalidBooking;
+  const { booking, locale, vehicleName } = checked;
+  const saved = await saveBooking({ reference, source: "admin", locale, currency: "EGP", booking }, vehicleName);
+  if (!saved) return { error: "رقم الحجز مستخدم. حدّث الصفحة وحاول مرة أخرى." };
+  // نفس الحفظ ممكن يتكرر لو الاتصال قطع بعد ما الحجز اتسجل
+  if ((await getBookingEvents(reference)).length === 0) await addBookingEvent(reference, admin.name, "إضافة الحجز");
+  revalidatePath("/admin", "layout");
+  return {};
+}
+
+export async function editBooking(reference: string, input: BookingInput): Promise<Result> {
+  const admin = await requireAdmin();
+  const before = await getBooking(reference);
+  if (!before) return { error: "الحجز غير موجود." };
+  const after = await checkBooking(input, before);
+  if (!after) return invalidBooking;
+  const { booking, locale, vehicleName } = after;
+  const { source, currency } = before;
+  const changes = bookingChanges(before, after);
+  if (changes.length > 0) await rewriteBooking({ reference, source, locale, currency, booking }, vehicleName, admin.name, changes);
+  revalidatePath("/admin", "layout");
+  return {};
+}
+
+/** بيتسجل في سجل الحجز، ومتابعة السعر الجاية بتتحسب من وقته */
+export async function recordReminder(reference: string): Promise<Result> {
+  const admin = await requireAdmin();
+  const record = await getBooking(reference);
+  if (!record) return { error: "الحجز غير موجود." };
+  await updateBooking(reference, record, admin.name, ["تذكير العميل بالسعر"]);
   revalidatePath("/admin", "layout");
   return {};
 }
@@ -285,5 +344,48 @@ export async function saveTexts(locale: string, changes: Record<string, string |
   }
   await saveSetting(`texts:${locale}`, overrides);
   publish();
+  return {};
+}
+
+// ---------- حسابات العملاء وعروضهم ----------
+
+const customerSchema = z.string().regex(/^\d{8,15}$/, "رقم العميل غير صحيح");
+
+/**
+ * رابط واتساب للعميل برسالة فيها رابط تفعيل حسابه أو كلمة سر جديدة.
+ * الرابط بيأكد ملكية الرقم، فلازم المحادثة تكون مع الرقم نفسه.
+ */
+export async function createAccountLink(customer: string): Promise<Result & { url?: string }> {
+  await requireAdmin();
+  const parsed = customerSchema.safeParse(customer);
+  if (!parsed.success) return firstIssue(parsed.error);
+  const phone = parsed.data;
+  const contact = (await getAccount(phone)) ?? (await lastContact(phone));
+  if (!contact) return { error: "العميل غير موجود." };
+  const link = pageUrl(contact.locale, `/account/activate?token=${await createLink(phone)}`);
+  const message =
+    contact.locale === "ar"
+      ? `مرحبًا ${contact.name}، معك السلطان ليموزين.\nمن هذا الرابط تفتح حسابك على موقعنا وتختار كلمة السر، وتتابع طلباتك وعروضك:\n${link}\n\nالرابط خاص بك، لا ترسله لأحد. يعمل مرة واحدة لمدة 3 أيام.`
+      : `Hello ${contact.name}, this is Al Sultan Limousine.\nUse this link to open your account on our website, choose a password and follow your bookings and offers:\n${link}\n\nThis link is only for you, please don't share it. It works once and for 3 days.`;
+  return { url: whatsappLink(phone, message) };
+}
+
+/** customer = "" لكل العملاء */
+export async function createOffer(customer: string, input: unknown): Promise<Result> {
+  const admin = await requireAdmin();
+  const target = customer === "" ? null : customerSchema.safeParse(customer);
+  if (target && !target.success) return firstIssue(target.error);
+  const parsed = offerSchema.safeParse(input);
+  if (!parsed.success) return firstIssue(parsed.error);
+  const { title, titleEn, text, textEn, expiresOn } = parsed.data;
+  await addOffer(customer, { title: { ar: title, en: titleEn }, text: { ar: text, en: textEn } }, expiresOn, admin.name);
+  revalidatePath("/admin", "layout");
+  return {};
+}
+
+export async function removeOffer(id: number): Promise<Result> {
+  await requireAdmin();
+  await deleteOffer(id);
+  revalidatePath("/admin", "layout");
   return {};
 }

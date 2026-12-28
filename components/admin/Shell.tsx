@@ -19,6 +19,8 @@ import {
   Moon,
   Settings,
   Sun,
+  Tag,
+  Users,
   X,
 } from "lucide-react";
 import { logout } from "@/app/admin/actions";
@@ -31,6 +33,7 @@ const sections = [
     links: [
       { href: "/admin", label: "نظرة عامة", icon: LayoutDashboard },
       { href: "/admin/bookings", label: "الحجوزات", icon: CalendarCheck },
+      { href: "/admin/customers", label: "العملاء", icon: Users },
     ],
   },
   {
@@ -39,6 +42,7 @@ const sections = [
       { href: "/admin/vehicles", label: "السيارات", icon: CarFront },
       { href: "/admin/services", label: "الخدمات", icon: BriefcaseBusiness },
       { href: "/admin/destinations", label: "المدن", icon: MapPinned },
+      { href: "/admin/offers", label: "العروض", icon: Tag },
     ],
   },
   {

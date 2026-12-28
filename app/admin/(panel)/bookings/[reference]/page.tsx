@@ -1,30 +1,23 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, MapPin, Phone } from "lucide-react";
+import { ArrowRight, MapPin, Pencil } from "lucide-react";
 import { DeleteBooking } from "@/components/admin/DeleteBooking";
 import { FollowUp } from "@/components/admin/FollowUp";
 import { Scene, SunCar } from "@/components/admin/Scene";
-import { Panel, StatusBadge } from "@/components/admin/ui";
+import { type DetailRow, Details, Panel, PhoneLink, quietButton, StatusBadge } from "@/components/admin/ui";
 import { carFor } from "@/lib/admin/cars";
-import { tripTypeLabels } from "@/lib/admin/labels";
-import { skyAt } from "@/lib/admin/time";
+import { customerHref } from "@/lib/admin/customer";
+import { requestCount, sourceLabels, tripTypeLabels } from "@/lib/admin/labels";
+import { moment, skyAt } from "@/lib/admin/time";
 import { requireAdmin } from "@/lib/auth/session";
-import { getBooking, getBookingEvents } from "@/lib/booking/store";
+import { countCustomerBookings, getBooking, getBookingEvents } from "@/lib/booking/store";
 import { hasCoordinates, type Place } from "@/lib/booking/types";
-import { cairoNow } from "@/lib/booking/validate";
-import { formatDate, formatShortDate, formatTime } from "@/lib/format";
+import { formatDate, formatTime } from "@/lib/format";
 import { languageOf } from "@/lib/languages";
 import { asLocale } from "@/lib/seo";
-import { phoneHref } from "@/lib/site";
 
 export const metadata: Metadata = { title: "تفاصيل الحجز" };
-
-/** وقت التسجيل بتوقيت القاهرة */
-function moment(iso: string) {
-  const [date, time] = cairoNow(new Date(iso)).split(" ");
-  return `${formatShortDate(date, "ar")}، ${formatTime(time, "ar")}`;
-}
 
 export default async function BookingPage({ params }: { params: Promise<{ reference: string }> }) {
   await requireAdmin();
@@ -33,9 +26,12 @@ export default async function BookingPage({ params }: { params: Promise<{ refere
   if (!record) notFound();
   const { booking } = record;
   const sky = skyAt(booking.time);
-  const events = await getBookingEvents(reference);
+  const [events, requests] = await Promise.all([
+    getBookingEvents(reference),
+    record.customer ? countCustomerBookings(record.customer) : 0,
+  ]);
 
-  const trip: [string, React.ReactNode][] = [
+  const trip: DetailRow[] = [
     ["نوع الرحلة", tripTypeLabels[booking.tripType]],
     ["العودة", booking.roundTrip && `${formatDate(booking.returnDate, "ar")}، ${formatTime(booking.returnTime, "ar")}`],
     ["السيارة", record.vehicleName || "أي سيارة مناسبة"],
@@ -44,12 +40,12 @@ export default async function BookingPage({ params }: { params: Promise<{ refere
     ["رقم الطائرة", booking.flightNumber],
     ["المسافة", booking.distanceKm !== null && `${booking.distanceKm} كم تقريبًا`],
   ];
-  const customer: [string, React.ReactNode][] = [
+  const customer: DetailRow[] = [
     ["الهاتف", booking.phone && <PhoneLink phone={booking.phone} />],
     ["هاتف إضافي", booking.extraPhone && <PhoneLink phone={booking.extraPhone} />],
     ["لغة العميل", languageOf(asLocale(record.locale)).name],
     ["العملة", record.currency],
-    ["وصل من", record.source === "site" ? "نموذج الموقع" : "زر واتساب"],
+    ["وصل من", sourceLabels[record.source]],
     ["وقت التسجيل", moment(record.createdAt)],
   ];
 
@@ -60,7 +56,13 @@ export default async function BookingPage({ params }: { params: Promise<{ refere
           <ArrowRight className="h-4 w-4" />
           كل الحجوزات
         </Link>
-        <DeleteBooking reference={reference} />
+        <div className="flex items-center gap-2">
+          <Link href={`/admin/bookings/${reference}/edit`} className={quietButton}>
+            <Pencil className="h-4 w-4" />
+            تعديل
+          </Link>
+          <DeleteBooking reference={reference} />
+        </div>
       </div>
       <Scene sky={sky} className="mb-6 [--ground:4.5rem] md:[--ground:5rem]">
         <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3 px-5 pt-6 md:px-9 md:pt-8">
@@ -94,7 +96,19 @@ export default async function BookingPage({ params }: { params: Promise<{ refere
           <Panel title="الرحلة">
             <Details rows={trip} />
           </Panel>
-          <Panel title="العميل">
+          <Panel
+            title="العميل"
+            aside={
+              record.customer && (
+                <Link
+                  href={customerHref(record.customer)}
+                  className="py-0.5 text-sm font-semibold text-brand underline decoration-gold decoration-2 underline-offset-4 hover:decoration-current"
+                >
+                  ملف العميل ({requestCount(requests)})
+                </Link>
+              )
+            }
+          >
             <Details rows={customer} />
             {booking.notes && (
               <div className="mt-5 rounded-xl bg-primary/12 p-4">
@@ -126,21 +140,6 @@ export default async function BookingPage({ params }: { params: Promise<{ refere
   );
 }
 
-function Details({ rows }: { rows: [string, React.ReactNode][] }) {
-  return (
-    <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-      {rows
-        .filter(([, value]) => value !== false && value !== "")
-        .map(([label, value]) => (
-          <div key={label}>
-            <dt className="text-sm text-muted-foreground">{label}</dt>
-            <dd className="mt-0.5 font-medium">{value}</dd>
-          </div>
-        ))}
-    </dl>
-  );
-}
-
 function Stop({ label, place }: { label: string; place: Place | null }) {
   return (
     <li className="flex gap-3 md:self-center">
@@ -160,14 +159,5 @@ function Stop({ label, place }: { label: string; place: Place | null }) {
         )}
       </span>
     </li>
-  );
-}
-
-function PhoneLink({ phone }: { phone: string }) {
-  return (
-    <a href={phoneHref(phone)} className="flex w-fit items-center gap-1.5 text-brand hover:underline">
-      <Phone className="h-3.5 w-3.5" />
-      <span dir="ltr">{phone}</span>
-    </a>
   );
 }

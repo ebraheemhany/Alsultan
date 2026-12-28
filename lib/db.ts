@@ -1,7 +1,8 @@
 import "server-only";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
-import { createClient, type Client, type InArgs, type Row } from "@libsql/client";
+import { createClient, type Client, type InArgs, type InStatement, type Row } from "@libsql/client";
+import { whatsappNumber } from "@/lib/admin/customer";
 
 /**
  * قاعدة البيانات: على الجهاز ملف .data/alsultan.db، وبعد النشر رابط Turso (libsql://)
@@ -24,7 +25,9 @@ const schema = [
     price INTEGER,
     driver TEXT NOT NULL DEFAULT '',
     note TEXT NOT NULL DEFAULT '',
-    data TEXT NOT NULL
+    data TEXT NOT NULL,
+    customer TEXT NOT NULL DEFAULT '',
+    account INTEGER
   )`,
   "CREATE INDEX IF NOT EXISTS bookings_status ON bookings (status, trip_at)",
   "CREATE INDEX IF NOT EXISTS bookings_created ON bookings (created_at)",
@@ -62,9 +65,72 @@ const schema = [
     user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
     expires_at INTEGER NOT NULL
   )`,
+  // حسابات العملاء في الموقع. phone بصيغة واتساب زي bookings.customer
+  `CREATE TABLE IF NOT EXISTS accounts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    phone TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    password TEXT NOT NULL,
+    extra_phone TEXT NOT NULL DEFAULT '',
+    email TEXT NOT NULL DEFAULT '',
+    address TEXT NOT NULL DEFAULT '',
+    preferences TEXT NOT NULL DEFAULT '',
+    locale TEXT NOT NULL,
+    search TEXT NOT NULL,
+    verified_at TEXT,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS account_sessions (
+    token TEXT PRIMARY KEY,
+    account_id INTEGER NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
+    expires_at INTEGER NOT NULL
+  )`,
+  "CREATE TABLE IF NOT EXISTS account_links (token TEXT PRIMARY KEY, phone TEXT NOT NULL, expires_at INTEGER NOT NULL)",
+  // customer = '' يعني العرض لكل العملاء
+  `CREATE TABLE IF NOT EXISTS offers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    customer TEXT NOT NULL DEFAULT '',
+    data TEXT NOT NULL,
+    expires_on TEXT NOT NULL DEFAULT '',
+    author TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  )`,
+  "CREATE INDEX IF NOT EXISTS offers_customer ON offers (customer)",
   "CREATE TABLE IF NOT EXISTS hits (bucket TEXT NOT NULL, at INTEGER NOT NULL)",
   "CREATE INDEX IF NOT EXISTS hits_bucket ON hits (bucket, at)",
 ];
+
+/** بيضيف عمود لقواعد البيانات اللي اتعملت قبله، ويملاه للحجوزات القديمة، مرة واحدة */
+async function addColumn(client: Client, name: string, type: string, fill: () => Promise<InStatement[]> = async () => []) {
+  const exists = async () =>
+    (await client.execute("PRAGMA table_info(bookings)")).rows.some((column) => column.name === name);
+  if (await exists()) return;
+  try {
+    await client.batch([`ALTER TABLE bookings ADD COLUMN ${name} ${type}`, ...(await fill())], "write");
+  } catch (error) {
+    // نسخة تانية من السيرفر سبقت وعملتها
+    if (!(await exists())) throw error;
+  }
+}
+
+async function upgrade(client: Client) {
+  await addColumn(client, "customer", "TEXT NOT NULL DEFAULT ''", async () =>
+    (
+      await client.execute("SELECT reference, json_extract(data, '$.booking.phone') AS phone FROM bookings")
+    ).rows.map(({ reference, phone }) => ({
+      sql: "UPDATE bookings SET customer = ? WHERE reference = ?",
+      args: [whatsappNumber(String(phone ?? "")), reference],
+    })),
+  );
+  await addColumn(client, "account", "INTEGER");
+  await client.batch(
+    [
+      "CREATE INDEX IF NOT EXISTS bookings_customer ON bookings (customer, created_at)",
+      "CREATE INDEX IF NOT EXISTS bookings_account ON bookings (account)",
+    ],
+    "write",
+  );
+}
 
 async function connect(): Promise<Client> {
   if (!hasDatabase) throw new Error("DATABASE_URL is not set");
@@ -80,13 +146,18 @@ async function connect(): Promise<Client> {
     await client.execute("PRAGMA journal_mode = WAL");
   }
   await client.batch(schema, "write");
+  await upgrade(client);
   return client;
 }
 
-// في التطوير الملف ده بيتحمل من جديد مع كل تعديل، فالاتصال بيتحفظ على globalThis
-const store = globalThis as { alsultanDb?: Promise<Client> };
+// في التطوير الملف ده بيتحمل من جديد مع كل تعديل، فالاتصال بيتحفظ على globalThis،
+// وبيتفتح من جديد بس لو الجداول اتغيرت
+const store = globalThis as { alsultanDb?: Promise<Client>; alsultanSchema?: string };
+const schemaText = schema.join();
 
 export function database(): Promise<Client> {
+  if (store.alsultanSchema !== schemaText) store.alsultanDb = undefined;
+  store.alsultanSchema = schemaText;
   store.alsultanDb ??= connect().catch((error) => {
     store.alsultanDb = undefined;
     throw error;

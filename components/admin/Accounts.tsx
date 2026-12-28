@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Trash2 } from "lucide-react";
 import { addAdmin, changePassword, removeAdmin, type Result } from "@/app/admin/actions";
+import { adminPasswordHint } from "@/lib/auth/rules";
 import type { Admin } from "@/lib/auth/session";
 import { ConfirmButton } from "./ConfirmButton";
 import { Field } from "./editor";
@@ -45,7 +46,7 @@ export function Accounts({ admins, current }: { admins: Admin[]; current: number
           fields={[
             { name: "name", label: "الاسم", autoComplete: "off" },
             { name: "email", label: "البريد الإلكتروني", type: "email", autoComplete: "off" },
-            { name: "password", label: "كلمة سر مؤقتة", type: "password", autoComplete: "new-password", hint: "10 حروف على الأقل." },
+            { name: "password", label: "كلمة سر مؤقتة", type: "password", autoComplete: "new-password", hint: adminPasswordHint },
           ]}
         />
       </Panel>
@@ -56,7 +57,7 @@ export function Accounts({ admins, current }: { admins: Admin[]; current: number
           action={(form) => changePassword(form.current, form.next)}
           fields={[
             { name: "current", label: "كلمة السر الحالية", type: "password", autoComplete: "current-password" },
-            { name: "next", label: "كلمة السر الجديدة", type: "password", autoComplete: "new-password", hint: "10 حروف على الأقل." },
+            { name: "next", label: "كلمة السر الجديدة", type: "password", autoComplete: "new-password", hint: adminPasswordHint },
           ]}
         />
       </Panel>

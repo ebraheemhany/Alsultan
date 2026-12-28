@@ -15,7 +15,7 @@ import type { Vehicle } from "@/lib/data/fleet";
 import { BookingHeader } from "./BookingHeader";
 import { BookingSent } from "./BookingSent";
 import { BookingSummary } from "./BookingSummary";
-import { controlClassFor, Field } from "./Field";
+import { TextField } from "./TextField";
 import { useBookingSubmit } from "./useBookingSubmit";
 
 interface CompleteFormProps {
@@ -56,6 +56,20 @@ function DetailsForm({ vehicles, messageLabels }: CompleteFormProps) {
 
   const [showErrors, setShowErrors] = useState(false);
   const { sent, status, send, edit } = useBookingSubmit(booking, vehicle, messageLabels);
+
+  // العميل الداخل بحسابه مايكتبش اسمه ورقمه تاني
+  const [askAccount] = useState(() => hasTrip && !booking.name && !booking.phone);
+  useEffect(() => {
+    if (!askAccount) return;
+    const controller = new AbortController();
+    fetch("/api/account", { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((contact: Pick<BookingRequest, "name" | "phone" | "extraPhone"> | null) => {
+        if (contact) setBooking((current) => (current.name || current.phone ? current : { ...current, ...contact }));
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [askAccount]);
 
   if (!hasTrip) return <Shell vehicle={vehicle} />;
   if (sent) return <BookingSent {...sent} onEdit={edit} />;
@@ -174,41 +188,5 @@ function DetailsForm({ vehicles, messageLabels }: CompleteFormProps) {
         </BookingSummary>
       </form>
     </Shell>
-  );
-}
-
-function TextField({
-  id,
-  label,
-  hint,
-  error,
-  onChange,
-  multiline = false,
-  ...props
-}: {
-  id: string;
-  label: string;
-  hint?: string;
-  error?: string;
-  value: string;
-  onChange: (value: string) => void;
-  multiline?: boolean;
-} & Pick<React.ComponentProps<"input">, "type" | "autoComplete" | "dir" | "placeholder" | "disabled">) {
-  const control = {
-    id,
-    "aria-invalid": Boolean(error) || undefined,
-    "aria-describedby": error ? `${id}-error` : undefined,
-    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(event.target.value),
-    className: `${controlClassFor("box")} rtl:text-right`,
-  };
-  const { type, ...shared } = props;
-  return (
-    <Field id={id} label={label} hint={hint} error={error} variant="box">
-      {multiline ? (
-        <textarea rows={3} maxLength={800} {...control} {...shared} className={`${control.className} resize-none`} />
-      ) : (
-        <input type={type} maxLength={100} {...control} {...shared} />
-      )}
-    </Field>
   );
 }

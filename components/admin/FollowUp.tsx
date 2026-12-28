@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { Check, CircleAlert } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa6";
-import { saveFollowUp, type Result } from "@/app/admin/actions";
+import { recordReminder, saveFollowUp, type Result } from "@/app/admin/actions";
 import { customerMessage, whatsappNumber, type CustomerMessage } from "@/lib/admin/customer";
 import { type BookingFollowUp, type BookingStatus, type StoredBooking } from "@/lib/booking/stored";
 import { whatsappLink } from "@/lib/site";
@@ -11,6 +11,8 @@ import { Field, NumberField } from "./editor";
 import { StatusRoad } from "./StatusRoad";
 import { inputClass, Panel, primaryButton, quietButton } from "./ui";
 import { useUnsavedWarning } from "./useUnsavedWarning";
+
+const offline = (): Result => ({ error: "تعذر الاتصال. لم يتم الحفظ، حاول مرة أخرى." });
 
 /** متابعة الحجز: الحالة والسعر والسائق، ورسايل واتساب الجاهزة للعميل */
 export function FollowUp({ record }: { record: StoredBooking }) {
@@ -25,9 +27,7 @@ export function FollowUp({ record }: { record: StoredBooking }) {
   const save = (next: BookingFollowUp) => {
     setValue(next);
     startTransition(async () => {
-      const outcome = await saveFollowUp(record.reference, next).catch((): Result => ({
-        error: "تعذر الاتصال. لم يتم الحفظ، حاول مرة أخرى.",
-      }));
+      const outcome = await saveFollowUp(record.reference, next).catch(offline);
       setResult(outcome);
       if (!outcome.error) setSaved(next);
     });
@@ -42,6 +42,12 @@ export function FollowUp({ record }: { record: StoredBooking }) {
   const message = (kind: CustomerMessage, status?: BookingStatus) => {
     window.open(whatsappLink(phone, customerMessage(kind, record, value.price, value.driver)), "_blank", "noopener,noreferrer");
     if (status) save({ ...value, status });
+  };
+
+  /** بالسعر المحفوظ، مش اللي لسه بيتكتب */
+  const remind = () => {
+    window.open(whatsappLink(phone, customerMessage("remind", record, saved.price, "")), "_blank", "noopener,noreferrer");
+    startTransition(async () => setResult(await recordReminder(record.reference).catch(offline)));
   };
 
   return (
@@ -91,6 +97,12 @@ export function FollowUp({ record }: { record: StoredBooking }) {
             <FaWhatsapp className="h-4 w-4 text-success" />
             إرسال السعر
           </button>
+          {saved.status === "quoted" && saved.price !== null && (
+            <button type="button" disabled={pending} onClick={remind} className={`${quietButton} w-full`}>
+              <FaWhatsapp className="h-4 w-4 text-success" />
+              تذكير بالسعر
+            </button>
+          )}
           <button type="button" disabled={pending} onClick={() => message("confirm", "confirmed")} className={`${quietButton} w-full`}>
             <FaWhatsapp className="h-4 w-4 text-success" />
             إرسال تأكيد الحجز

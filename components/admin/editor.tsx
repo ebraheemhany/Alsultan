@@ -33,10 +33,19 @@ interface EditorProps<T> {
   onSaved?: () => void;
   /** صفحة فيها نصوص بكل اللغات */
   localized?: boolean;
+  savedText?: string;
   children: (value: T, update: (patch: Partial<T>) => void) => React.ReactNode;
 }
 
-export function Editor<T extends object>({ initial, isNew, onSave, onSaved, localized = true, children }: EditorProps<T>) {
+export function Editor<T extends object>({
+  initial,
+  isNew,
+  onSave,
+  onSaved,
+  localized = true,
+  savedText = "تم الحفظ، والتعديل ظاهر في الموقع.",
+  children,
+}: EditorProps<T>) {
   const [saved, setSaved] = useState(initial);
   const [value, setValue] = useState(initial);
   const [locale, setLocale] = useState<Locale>("ar");
@@ -69,6 +78,7 @@ export function Editor<T extends object>({ initial, isNew, onSave, onSaved, loca
         <div className="space-y-5">
           {children(value, (patch) => {
             setJustSaved(false);
+            setError("");
             setValue((current) => ({ ...current, ...patch }));
           })}
         </div>
@@ -83,7 +93,7 @@ export function Editor<T extends object>({ initial, isNew, onSave, onSaved, loca
               ) : justSaved && !dirty ? (
                 <span className="flex items-center gap-2 font-medium text-success">
                   <Check className="h-4 w-4 shrink-0" />
-                  تم الحفظ، والتعديل ظاهر في الموقع.
+                  {savedText}
                 </span>
               ) : dirty ? (
                 <span className="text-muted-foreground">تعديلات لم تُحفظ بعد</span>

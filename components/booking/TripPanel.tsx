@@ -42,17 +42,23 @@ function Point({ letter, children }: { letter: string; children: React.ReactNode
   );
 }
 
-/** نوع الرحلة والمكان والموعد والركاب: في صفحة الحجز */
+/** أقدم موعد ممكن يتسجل من الداشبورد */
+const FIRST_DAY = "2020-01-01";
+
+/** نوع الرحلة والمكان والموعد والركاب: في صفحة الحجز، وفي فورم الحجز في الداشبورد */
 export function TripPanel({
   trip,
   update,
   errors = {},
+  staff = false,
   children,
 }: {
   trip: BookingRequest;
   update: (patch: Partial<BookingRequest>) => void;
   /** رسايل الخطأ جاهزة للعرض */
   errors?: Partial<Record<keyof BookingRequest, string>>;
+  /** في الداشبورد: من غير الكلام الموجه للعميل، ومسموح بموعد فات */
+  staff?: boolean;
   /** خانات إضافية تحت العدادات */
   children?: React.ReactNode;
 }) {
@@ -85,7 +91,7 @@ export function TripPanel({
             );
           })}
         </div>
-        <p className="mt-3 text-sm text-muted-foreground">{t(`typeHints.${trip.tripType}`)}</p>
+        {!staff && <p className="mt-3 text-sm text-muted-foreground">{t(`typeHints.${trip.tripType}`)}</p>}
       </div>
 
       <div className="relative rounded-2xl bg-muted">
@@ -134,6 +140,7 @@ export function TripPanel({
             variant="panel"
             label={t("date")}
             value={trip.date}
+            min={staff ? FIRST_DAY : undefined}
             error={errors.date}
             onChange={(date) => update({ date })}
           />

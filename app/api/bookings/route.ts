@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { currentCustomer } from "@/lib/auth/customer";
 import { parseSubmission } from "@/lib/booking/parse";
 import { saveBooking } from "@/lib/booking/store";
 import { validateBooking } from "@/lib/booking/validate";
@@ -34,7 +35,7 @@ export async function POST(request: Request) {
     if (!(await withinLimit(`booking:${clientAddress(request.headers)}`, 10, 10))) {
       return NextResponse.json({ error: "Too many requests" }, { status: 429 });
     }
-    const saved = await saveBooking(submission, vehicle?.name.ar ?? "");
+    const saved = await saveBooking(submission, vehicle?.name.ar ?? "", (await currentCustomer())?.id);
     return saved
       ? NextResponse.json({ reference }, { status: 201 })
       : NextResponse.json({ error: "Reference already used" }, { status: 409 });
