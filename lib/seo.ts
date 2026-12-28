@@ -43,7 +43,8 @@ export async function buildMetadata({
   absoluteTitle = false,
 }: PageMetadata): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: "Common" });
-  const fullTitle = absoluteTitle ? title : `${title} | ${t("brand")}`;
+  // الشرطة المخفية بتقسم الكلمات الألماني الطويلة جوه الصفحة بس
+  const fullTitle = (absoluteTitle ? title : `${title} | ${t("brand")}`).replaceAll("\u00AD", "");
   const url = pageUrl(locale, path);
   const image = `/image/og-${locale === "ar" ? "ar" : "en"}.jpg`;
 

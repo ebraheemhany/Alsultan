@@ -2,10 +2,11 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { ArrowRight, Phone } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { VehicleCutout } from "@/components/fleet/VehicleImage";
 import type { TripType } from "@/lib/booking/types";
 import { useSite } from "@/lib/site";
 
-export function Cta({ tripType }: { tripType?: TripType }) {
+export function Cta({ tripType, car = "mercedes-e200" }: { tripType?: TripType; car?: string }) {
   const t = useTranslations("Cta");
   const { phone, phoneHref } = useSite();
   // رقم الشركة مكتوب على لوحة عربية، بالشكل المحلي: 0122 0236892
@@ -74,13 +75,9 @@ export function Cta({ tripType }: { tripType?: TripType }) {
             height={439}
             className="relative -mx-[16%] -mt-[14%] h-auto w-[132%] max-w-none"
           />
-          <Image
-            src="/image/cutout/mercedes-e200.webp"
-            alt=""
-            width={1280}
-            height={751}
-            className="drive-in relative mx-auto -mt-[31%] h-auto w-full max-w-2xl"
-          />
+          <div className="drive-in relative mx-auto -mt-[31%] aspect-[1280/751] w-full max-w-2xl">
+            <VehicleCutout slug={car} alt="" sizes="(max-width: 700px) 100vw, 672px" />
+          </div>
         </div>
       </div>
     </section>

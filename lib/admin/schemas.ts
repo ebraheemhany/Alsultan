@@ -122,5 +122,5 @@ export const siteSchema: z.ZodType<SiteSettings> = z.object({
     snapchat: link("سناب شات"),
   }),
   cities: z.number("عدد المدن: اكتب رقمًا").int().min(1).max(500),
-  photos: z.partialRecord(z.enum(["giza", "felucca", "philae", "nile", "limousine", "driver"]), upload),
+  photos: z.partialRecord(z.enum(["giza", "felucca", "philae", "nile", "limousine", "cairo"]), upload),
 });

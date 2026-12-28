@@ -21,7 +21,7 @@ export function PageHero({
     <>
       <section
         className={`relative isolate flex items-end overflow-hidden bg-night text-white ${
-          children ? "min-h-[26rem] md:min-h-[min(40rem,100svh-18.5rem)]" : "min-h-[32rem] md:min-h-[40rem]"
+          children ? "min-h-[26rem] md:min-h-[min(40rem,100svh-20rem)]" : "min-h-[32rem] md:min-h-[40rem]"
         }`}
       >
         <Image
@@ -37,7 +37,9 @@ export function PageHero({
           <p className="text-white/90">{eyebrow}</p>
           <h1
             className={`mt-3 max-w-3xl text-4xl leading-[1.15] md:leading-[1.12] rtl:leading-[1.35] rtl:md:leading-[1.3] ${
-              children ? "md:text-5xl md:[@media(height>=52rem)]:text-6xl" : "md:text-6xl"
+              children
+                ? "md:text-5xl md:[@media(height>=52rem)]:text-6xl ltr:md:[@media(height<44rem)]:text-4xl"
+                : "md:text-6xl"
             }`}
           >
             {title}

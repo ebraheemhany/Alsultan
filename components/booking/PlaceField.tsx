@@ -88,7 +88,7 @@ export function PlaceField({ id, label, value, onChange, airport = false, error,
           aria-invalid={Boolean(error)}
           className={controlClassFor(variant)}
         >
-          <span className={variant === "glass" ? `line-clamp-2 flex-1 ${value ? "" : "text-white/75"}` : "truncate"}>
+          <span className={variant === "glass" ? `line-clamp-2 flex-1 ${value ? "" : "text-white/80"}` : "truncate"}>
             {value?.address ?? t(airport ? "chooseAirport" : "choosePlace")}
           </span>
           {variant === "glass" && <ChevronDown className="absolute end-4 top-1/2 -mt-2.5 h-5 w-5 text-gold max-lg:hidden xl:end-5" />}

@@ -12,7 +12,7 @@ const photoLabels: Record<SitePhoto, string> = {
   philae: "الرئيسية: الصورة الثالثة، ورأس «من نحن»",
   nile: "الرئيسية: الصورة العريضة",
   limousine: "رأس صفحة السيارات",
-  driver: "رأس صفحة «اتصل بنا»",
+  cairo: "رأس صفحة «اتصل بنا»",
 };
 const socialLabels = { facebook: "فيسبوك", instagram: "إنستجرام", tiktok: "تيك توك", snapchat: "سناب شات" } as const;
 type Draft = Omit<SiteSettings, "cities"> & { cities: number | null };

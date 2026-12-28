@@ -26,7 +26,7 @@
   },
   "Home": {
     "metaTitle": "Al Sultan Limousine | Lotnisko, śluby i przejazdy w Egipcie",
-    "metaDescription": "Samochód z kierowcą w Egipcie: na lotnisko, ślub, spotkanie biznesowe lub podróż między miastami. 14 pojazdów, od Maybacha po autokar na 50 miejsc, 24/7.",
+    "metaDescription": "Samochód z kierowcą w Egipcie: na lotnisko, ślub, spotkanie biznesowe lub podróż między miastami. Od Maybacha po autokar na 50 miejsc, 24/7.",
     "title": "Luksusowa podróż od Państwa drzwi",
     "lead": "Transfery lotniskowe, śluby i podróże między miastami. Prosimy o przesłanie szczegółów przejazdu, a cenę podamy na WhatsAppie.",
     "slides": {
@@ -81,7 +81,7 @@
     "cancellationText": "Bezpłatne do 12 godzin przed przejazdem",
     "similar": "Inne w tej klasie",
     "whatsappCar": "Dzień dobry, proszę o podanie ceny rezerwacji: {car}.",
-    "eyebrow": "14 pojazdów · prywatny kierowca w każdym",
+    "eyebrow": "{cars} · prywatny kierowca w każdym",
     "viewSpecs": "Zobacz dane",
     "specs": "Dane pojazdu",
     "note": "O tym samochodzie",
@@ -150,7 +150,7 @@
     "increase": "Zwiększ: {field}",
     "decrease": "Zmniejsz: {field}",
     "vehicle": "Samochód",
-    "anyVehicle": "Proszę o propozycję",
+    "anyVehicle": "Proszę wybrać za mnie",
     "anyVehicleHint": "Dobierzemy samochód do liczby osób i bagażu",
     "name": "Imię i nazwisko",
     "phone": "Numer telefonu",
@@ -159,7 +159,7 @@
     "optional": "opcjonalnie",
     "summary": "Podsumowanie",
     "km": "{km} km",
-    "mapHint": "Uzupełnij dane, aby zobaczyć trasę",
+    "mapHint": "Zaznacz oba miejsca na mapie, aby zobaczyć trasę",
     "priceNote": "Cenę wyślemy na WhatsAppie po sprawdzeniu szczegółów.",
     "submit": "Potwierdź zapytanie",
     "agree": "Wysłanie zapytania oznacza akceptację <terms>regulaminu</terms> i <privacy>polityki prywatności</privacy>.",
@@ -238,7 +238,7 @@
   },
   "About": {
     "metaTitle": "O nas",
-    "metaDescription": "Al Sultan Limousine to firma oferująca luksusowe przejazdy w Egipcie: lotnisko, śluby, biznes i trasy między miastami. Flota liczy 14 pojazdów.",
+    "metaDescription": "Al Sultan Limousine to firma oferująca luksusowe przejazdy w Egipcie: lotnisko, śluby, biznes i trasy między miastami, samochodami i autokarami z kierowcą.",
     "title": "Luksusowe przejazdy w całym Egipcie",
     "lead": "Przez całą dobę wozimy podróżnych, pary młode, firmy i grupy między lotniskami, miastami i gubernatorstwami, zawsze samochodem z kierowcą.",
     "missionTitle": "Nasza misja",
@@ -273,7 +273,7 @@
   },
   "Contact": {
     "metaTitle": "Kontakt",
-    "metaDescription": "Kontakt z Al Sultan Limousine na WhatsAppie lub pod numerem +20 122 023 6892, 24 godziny na dobę. Kair, Egipt.",
+    "metaDescription": "Kontakt z Al Sultan Limousine na WhatsAppie lub pod numerem {phone}, 24 godziny na dobę. Kair, Egipt.",
     "title": "Kontakt",
     "lead": "Najszybciej przez WhatsApp. Odpowiadamy przez całą dobę.",
     "whatsappTitle": "WhatsApp",
@@ -283,7 +283,7 @@
     "hoursTitle": "Godziny pracy",
     "hours": "24 godziny na dobę, 7 dni w tygodniu",
     "socialTitle": "Obserwuj nas",
-    "eyebrow": "24 godziny, 7 dni"
+    "eyebrow": "Kair, Egipt"
   },
   "Footer": {
     "rights": "Wszelkie prawa zastrzeżone.",
@@ -291,7 +291,7 @@
     "company": "Firma"
   },
   "Legal": {
-    "updated": "Ostatnia aktualizacja: styczeń 2025"
+    "updated": "Ostatnia aktualizacja: grudzień 2026"
   },
   "ErrorPages": {
     "notFoundTitle": "Nie znaleziono strony",

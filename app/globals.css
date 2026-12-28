@@ -219,14 +219,9 @@
   --sun-start: 36%;
   --drift: 5%;
   --shift: calc((0.5 - var(--p)) * var(--facing));
+  /* المسافة بين آخر الكلام وخط الأفق، بتتقاس في Journey.tsx */
+  --free: 100svh;
   position: relative;
-}
-/* موبايل قصير: الشمس تفضل تحت الكلام */
-@media (width < 48rem) and (height < 46rem) {
-  .journey {
-    --sun: 30svh;
-    --sun-start: 56%;
-  }
 }
 @media (width >= 48rem) {
   .journey {
@@ -252,6 +247,11 @@
   overflow: hidden;
   height: 100svh;
   min-height: 42rem;
+}
+@media (width < 22.5rem) {
+  .journey-stage {
+    min-height: 47rem;
+  }
 }
 @media (min-height: 42rem) and (prefers-reduced-motion: no-preference) {
   .journey {
@@ -280,16 +280,29 @@
   mask-image: linear-gradient(#000, transparent);
 }
 .journey-sun {
+  --y: calc(var(--sun-start) + var(--p) * (56% - var(--sun-start)));
   bottom: var(--horizon);
   width: var(--sun);
   aspect-ratio: 1;
   background: linear-gradient(to bottom, #ffe2a6, #dcb468 60%, #c98343);
   box-shadow: 0 0 120px 30px #f0b86866;
-  transform: translate(-50%, calc(var(--sun-start) + var(--p) * (56% - var(--sun-start))));
+  transform: translate(-50%, var(--y));
 }
 .journey-plane {
   top: 15%;
   transform: translate(calc(-50% - var(--shift) * 160vw), calc(var(--p) * 24svh)) rotate(calc(var(--facing) * 5deg));
+}
+/* الموبايل والتابلت: القايمة في نص الشاشة، فالشمس والطيارة بيفضلوا تحتها */
+@media (width < 64rem) {
+  .journey-sun {
+    transform: translate(-50%, max(var(--y), 100% - var(--free) + 1rem));
+  }
+  .journey-plane {
+    top: auto;
+    bottom: var(--horizon);
+    transform: translate(calc(-50% - var(--shift) * 160vw), calc(100% - var(--free) + var(--p) * 9svh))
+      rotate(calc(var(--facing) * 5deg));
+  }
 }
 .journey-far {
   bottom: var(--horizon);

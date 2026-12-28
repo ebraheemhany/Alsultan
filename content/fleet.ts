@@ -10,7 +10,7 @@ const pending = {
 } satisfies Partial<Vehicle>;
 
 /** صورة العربية وشها ناحية اليمين */
-const facesRight = ["jetour-t2", "mercedes-g-class", "southeast-s07", "toyota-hiace", "coaster", "wedding-limousine"];
+const facesRight = ["jetour-t2", "mg-g50", "toyota-hiace", "coaster", "wedding-limousine"];
 
 const vehicles: Omit<Vehicle, "facesRight">[] = [
   {

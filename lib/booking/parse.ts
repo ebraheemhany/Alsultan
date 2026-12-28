@@ -3,6 +3,7 @@ import { routing } from "@/i18n/routing";
 import { CURRENCIES } from "@/lib/currencies";
 import { BOOKING_SOURCES, isReference, type BookingSubmission } from "./stored";
 import { isTripType, type BookingRequest, type Place } from "./types";
+import { latinDigits } from "./validate";
 
 type Json = Record<string, unknown>;
 const isObject = (value: unknown): value is Json => typeof value === "object" && value !== null;
@@ -55,8 +56,8 @@ function parseRequest(value: unknown): BookingRequest {
     luggage: count(value.luggage, 0, 500),
     vehicle: text(value.vehicle, 100),
     name: text(value.name, 100),
-    phone: text(value.phone, 100),
-    extraPhone: text(value.extraPhone, 100),
+    phone: latinDigits(text(value.phone, 100)),
+    extraPhone: latinDigits(text(value.extraPhone, 100)),
     notes: text(value.notes, 800),
   };
 }

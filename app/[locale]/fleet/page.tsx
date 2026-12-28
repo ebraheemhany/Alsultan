@@ -26,7 +26,7 @@ export default async function FleetPage({ params }: LocaleParams) {
   return (
     <>
       <PageHero
-        eyebrow={t("eyebrow")}
+        eyebrow={t("eyebrow", { cars: t("carsCount", { count: vehicles.length }) })}
         title={t("title")}
         lead={t("lead")}
         image="limousine"

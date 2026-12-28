@@ -25,8 +25,8 @@
     "preferences": "Language & currency"
   },
   "Home": {
-    "metaTitle": "Al Sultan Limousine | Airport, Wedding & Intercity Cars in Egypt",
-    "metaDescription": "Book a chauffeured car in Egypt for the airport, a wedding, business or intercity travel. 14 vehicles, from a Maybach to a 50-seat bus, 24/7.",
+    "metaTitle": "Al Sultan Limousine | Airport, Wedding & Travel in Egypt",
+    "metaDescription": "Book a chauffeured car in Egypt for the airport, a wedding, business or intercity travel. A fleet from a Maybach to a 50-seat bus, 24/7.",
     "title": "Your luxury trip starts at your door",
     "lead": "Airport transfers, wedding nights and trips between cities. Send us your trip details and we reply with a price on WhatsApp.",
     "slides": {
@@ -81,7 +81,7 @@
     "cancellationText": "Free up to 12 hours before the trip",
     "similar": "More in this class",
     "whatsappCar": "Hello, I would like to know the price for booking the {car}.",
-    "eyebrow": "14 vehicles · private driver with every car",
+    "eyebrow": "{cars} · all with a private driver",
     "viewSpecs": "View specs",
     "specs": "Specs",
     "note": "About this car",
@@ -150,7 +150,7 @@
     "increase": "Increase {field}",
     "decrease": "Decrease {field}",
     "vehicle": "Car",
-    "anyVehicle": "Recommend one for me",
+    "anyVehicle": "Choose for me",
     "anyVehicleHint": "We pick a car to suit your group and bags",
     "name": "Name",
     "phone": "Phone number",
@@ -159,7 +159,7 @@
     "optional": "optional",
     "summary": "Your request",
     "km": "{km} km",
-    "mapHint": "Complete your trip to see the route",
+    "mapHint": "Set both places on the map to see the route",
     "priceNote": "We send the price on WhatsApp after reviewing the details.",
     "submit": "Confirm booking request",
     "agree": "By sending the request you agree to the <terms>terms and conditions</terms> and <privacy>privacy policy</privacy>.",
@@ -238,7 +238,7 @@
   },
   "About": {
     "metaTitle": "About Us",
-    "metaDescription": "Al Sultan Limousine is a luxury transport company in Egypt: airport, wedding, business and intercity trips with a fleet of 14 vehicles.",
+    "metaDescription": "Al Sultan Limousine is a luxury transport company in Egypt: airport, wedding, business and intercity trips in chauffeured cars and buses.",
     "title": "Luxury transport across Egypt",
     "lead": "We drive travellers, newlyweds, companies and groups between airports, cities and governorates, in chauffeured cars, around the clock.",
     "missionTitle": "Our mission",
@@ -273,7 +273,7 @@
   },
   "Contact": {
     "metaTitle": "Contact Us",
-    "metaDescription": "Reach Al Sultan Limousine on WhatsApp or by phone at +20 122 023 6892, 24 hours a day. Cairo, Egypt.",
+    "metaDescription": "Reach Al Sultan Limousine on WhatsApp or by phone at {phone}, 24 hours a day. Cairo, Egypt.",
     "title": "Get in touch",
     "lead": "WhatsApp is the fastest way, and we reply around the clock.",
     "whatsappTitle": "WhatsApp",
@@ -283,7 +283,7 @@
     "hoursTitle": "Hours",
     "hours": "24 hours a day, 7 days a week",
     "socialTitle": "Follow us",
-    "eyebrow": "24 hours, 7 days"
+    "eyebrow": "Cairo, Egypt"
   },
   "Footer": {
     "rights": "All rights reserved.",
@@ -291,7 +291,7 @@
     "company": "Company"
   },
   "Legal": {
-    "updated": "Last updated: January 2025"
+    "updated": "Last updated: December 2026"
   },
   "ErrorPages": {
     "notFoundTitle": "Page not found",

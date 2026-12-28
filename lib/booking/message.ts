@@ -3,6 +3,7 @@ import type { Locale } from "@/i18n/routing";
 import { airportPoints } from "@/lib/data/airports";
 import { formatDate, formatTime } from "@/lib/format";
 import { hasCoordinates, isAirportTrip, TRIP_TYPES, type BookingRequest, type Place } from "./types";
+import { latinDigits } from "./validate";
 
 const fields = [
   "messageTitle",
@@ -76,8 +77,8 @@ export function bookingMessage(
     ["currency", currency === "EGP" ? null : currency],
     ["customerLanguage", customerLanguage],
     ["name", booking.name.trim()],
-    ["phone", booking.phone.trim()],
-    ["extraPhone", booking.extraPhone.trim()],
+    ["phone", latinDigits(booking.phone.trim())],
+    ["extraPhone", latinDigits(booking.extraPhone.trim())],
     ["notes", booking.notes.trim()],
   ];
 

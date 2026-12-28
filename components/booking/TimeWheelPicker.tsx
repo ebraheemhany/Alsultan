@@ -52,7 +52,7 @@ function WheelColumn<T extends string>({
             className={`flex h-9 w-14 shrink-0 items-center justify-center rounded-lg text-sm font-bold transition-colors ${
               isSelected
                 ? "border border-primary bg-primary/15 text-brand"
-                : "text-muted-foreground/70 hover:text-muted-foreground"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             {renderLabel ? renderLabel(item) : item}

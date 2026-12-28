@@ -1,11 +1,11 @@
 import type { BookingRequest } from "./types";
 
-/** يسيب الأرقام بس، ويحوّل الأرقام العربية (٠-٩) لإنجليزية */
-export function toDigits(value: string): string {
-  return value
-    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-    .replace(/\D/g, "");
-}
+/** الأرقام العربية (٠-٩) بتتحول لإنجليزية، عشان الرقم يشتغل في الاتصال وواتساب */
+export const latinDigits = (value: string) =>
+  value.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+
+/** يسيب الأرقام بس */
+export const toDigits = (value: string) => latinDigits(value).replace(/\D/g, "");
 
 export type BookingError =
   | "required"

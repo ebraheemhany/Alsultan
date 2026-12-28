@@ -6,7 +6,7 @@ export default function NotFound() {
   const tNav = useTranslations("Nav");
   return (
     <div className="container-page flex min-h-[70vh] flex-col items-center justify-center py-16 text-center">
-      <p className="font-display text-8xl font-semibold text-gold">404</p>
+      <p className="font-display text-8xl font-semibold text-brand">404</p>
       <h1 className="mt-4 text-4xl leading-tight">{t("notFoundTitle")}</h1>
       <p className="mt-3 max-w-md leading-relaxed text-muted-foreground">{t("notFoundDescription")}</p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">

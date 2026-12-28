@@ -236,7 +236,12 @@ function PassengersField({
     <Field
       id="bar-passengers"
       variant="bar"
-      label={t("passengersAndLuggage")}
+      label={
+        <>
+          <span className="lg:hidden">{t("passengers")}</span>
+          <span className="max-lg:hidden">{t("passengersAndLuggage")}</span>
+        </>
+      }
       icon={<Users className="h-5 w-5 shrink-0 text-brand" />}
     >
       <Popover open={open} onOpenChange={setOpen}>

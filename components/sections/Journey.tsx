@@ -31,6 +31,8 @@ interface JourneyProps {
 export function Journey({ title, features, car, withPlane }: JourneyProps) {
   const locale = asLocale(useLocale());
   const ref = useRef<HTMLElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const groundRef = useRef<HTMLSpanElement>(null);
   const { cars } = useSite();
   const facing = cars[car]?.facesRight ? 1 : -1;
   // الصورة المرفوعة من الداشبورد مكان كشافاتها مش معروف
@@ -39,10 +41,16 @@ export function Journey({ title, features, car, withPlane }: JourneyProps) {
 
   useEffect(() => {
     const section = ref.current;
-    if (!section || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const list = listRef.current;
+    const ground = groundRef.current;
+    if (!section || !list || !ground) return;
+    const isStill = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let frame = 0;
     const update = () => {
       frame = 0;
+      const free = ground.getBoundingClientRect().top - list.getBoundingClientRect().bottom;
+      section.style.setProperty("--free", `${Math.round(free)}px`);
+      if (isStill) return;
       const { top, height } = section.getBoundingClientRect();
       const pinned = height - window.innerHeight;
       // لو الشاشة قصيرة والمشهد مش مثبت، الحركة بتمشي مع دخول القسم
@@ -88,7 +96,7 @@ export function Journey({ title, features, car, withPlane }: JourneyProps) {
           <span className="journey-near absolute left-1/2">
             <NearSkyline />
           </span>
-          <span className="journey-ground absolute inset-x-0 bottom-0 overflow-hidden">
+          <span ref={groundRef} className="journey-ground absolute inset-x-0 bottom-0 overflow-hidden">
             <span className="journey-lane absolute top-[44%] h-1" />
           </span>
           <div className="journey-car absolute left-1/2">
@@ -107,6 +115,7 @@ export function Journey({ title, features, car, withPlane }: JourneyProps) {
         <div className="container-page relative pt-26 md:pt-30">
           <h2 className="text-center text-4xl leading-tight md:text-5xl xl:text-6xl rtl:leading-[1.35]">{title}</h2>
           <ul
+            ref={listRef}
             className="mt-6 grid grid-flow-col grid-cols-2 gap-x-4 gap-y-4 sm:gap-x-8 lg:mt-12 lg:grid-cols-[17rem_17rem] lg:justify-between lg:gap-y-9"
             style={{ gridTemplateRows: `repeat(${half}, auto)` }}
           >

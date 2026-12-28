@@ -33,7 +33,7 @@ export function PlaceSearchForm({
         aria-label={t("placeholder")}
         enterKeyHint="search"
         maxLength={200}
-        className="w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground/70 sm:text-sm"
+        className="w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground sm:text-sm"
       />
       <button
         type="submit"

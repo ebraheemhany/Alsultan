@@ -67,7 +67,8 @@ export async function ServicePage({ slug, locale: rawLocale }: { slug: string; l
       )}
 
       {service.faq.length > 0 && <Faq title={t("faq")} items={service.faq.map((item) => ({ ...item, image: service.image }))} />}
-      <Cta tripType={service.tripType} />
+      {/* عربية غير اللي ظهرت في المميزات */}
+      <Cta tripType={service.tripType} car={vehicles[0]?.slug === "mercedes-e200" ? "mercedes-maybach" : undefined} />
     </>
   );
 }

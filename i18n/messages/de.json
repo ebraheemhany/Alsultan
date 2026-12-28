@@ -25,8 +25,8 @@
     "preferences": "Sprache & Währung"
   },
   "Home": {
-    "metaTitle": "Al Sultan Limousine | Flughafen, Hochzeit & Fernfahrten in Ägypten",
-    "metaDescription": "Buchen Sie in Ägypten ein Fahrzeug mit Chauffeur: für Flughafen, Hochzeit, Business oder Fernfahrten. 14 Fahrzeuge, vom Maybach bis zum Bus mit 50 Plätzen, rund um die Uhr.",
+    "metaTitle": "Al Sultan Limousine | Flughafen, Hochzeit, Reisen in Ägypten",
+    "metaDescription": "Fahrzeug mit Chauffeur in Ägypten: Flughafen, Hochzeit, Business oder Fernfahrten. Vom Maybach bis zum Bus mit 50 Plätzen, rund um die Uhr.",
     "title": "Ihre Luxusfahrt beginnt an Ihrer Haustür",
     "lead": "Flughafentransfers, Hochzeiten und Fahrten von Stadt zu Stadt. Senden Sie uns Ihre Fahrtdaten, und wir nennen Ihnen den Preis per WhatsApp.",
     "slides": {
@@ -81,7 +81,7 @@
     "cancellationText": "Kostenlos bis 12 Stunden vor der Fahrt",
     "similar": "Weitere Fahrzeuge dieser Klasse",
     "whatsappCar": "Guten Tag, ich möchte gern den Preis für die Buchung dieses Fahrzeugs erfahren: {car}.",
-    "eyebrow": "14 Fahrzeuge · jedes mit Privatchauffeur",
+    "eyebrow": "{cars} · jedes mit Privatchauffeur",
     "viewSpecs": "Details ansehen",
     "specs": "Ausstattung",
     "note": "Über dieses Fahrzeug",
@@ -150,7 +150,7 @@
     "increase": "Mehr {field}",
     "decrease": "Weniger {field}",
     "vehicle": "Fahrzeug",
-    "anyVehicle": "Bitte empfehlen Sie mir eines",
+    "anyVehicle": "Wählen Sie für mich",
     "anyVehicleHint": "Wir wählen ein Fahrzeug passend zu Personenzahl und Gepäck",
     "name": "Name",
     "phone": "Telefonnummer",
@@ -159,7 +159,7 @@
     "optional": "optional",
     "summary": "Ihre Anfrage",
     "km": "{km} km",
-    "mapHint": "Vervollständigen Sie Ihre Fahrt, um die Route zu sehen",
+    "mapHint": "Wählen Sie beide Orte auf der Karte, um die Route zu sehen",
     "priceNote": "Nach Prüfung Ihrer Angaben senden wir Ihnen den Preis per WhatsApp.",
     "submit": "Buchungsanfrage bestätigen",
     "agree": "Mit dem Absenden der Anfrage stimmen Sie den <terms>AGB</terms> und der <privacy>Datenschutzerklärung</privacy> zu.",
@@ -238,7 +238,7 @@
   },
   "About": {
     "metaTitle": "Über uns",
-    "metaDescription": "Al Sultan Limousine ist ein Unternehmen für Luxustransporte in Ägypten: Flughafen-, Hochzeits-, Business- und Fernfahrten mit einer Flotte von 14 Fahrzeugen.",
+    "metaDescription": "Al Sultan Limousine ist ein Unternehmen für Luxustransporte in Ägypten: Flughafen-, Hochzeits-, Business- und Fernfahrten mit Chauffeur.",
     "title": "Luxuriös unterwegs in ganz Ägypten",
     "lead": "Wir fahren Reisende, Brautpaare, Unternehmen und Gruppen zwischen Flughäfen, Städten und Gouvernements – mit Chauffeur und rund um die Uhr.",
     "missionTitle": "Unsere Mission",
@@ -273,7 +273,7 @@
   },
   "Contact": {
     "metaTitle": "Kontakt",
-    "metaDescription": "Sie erreichen Al Sultan Limousine per WhatsApp oder telefonisch unter +20 122 023 6892, 24 Stunden am Tag. Kairo, Ägypten.",
+    "metaDescription": "Sie erreichen Al Sultan Limousine per WhatsApp oder telefonisch unter {phone}, 24 Stunden am Tag. Kairo, Ägypten.",
     "title": "Kontakt aufnehmen",
     "lead": "Am schnellsten geht es per WhatsApp. Wir antworten rund um die Uhr.",
     "whatsappTitle": "WhatsApp",
@@ -283,7 +283,7 @@
     "hoursTitle": "Servicezeiten",
     "hours": "24 Stunden am Tag, 7 Tage die Woche",
     "socialTitle": "Folgen Sie uns",
-    "eyebrow": "24 Stunden, 7 Tage"
+    "eyebrow": "Kairo, Ägypten"
   },
   "Footer": {
     "rights": "Alle Rechte vorbehalten.",
@@ -291,7 +291,7 @@
     "company": "Unternehmen"
   },
   "Legal": {
-    "updated": "Letzte Aktualisierung: Januar 2025"
+    "updated": "Letzte Aktualisierung: Dezember 2026"
   },
   "ErrorPages": {
     "notFoundTitle": "Seite nicht gefunden",

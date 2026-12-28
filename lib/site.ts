@@ -1,7 +1,7 @@
 import { useMessages } from "next-intl";
 
 /** صور الموقع اللي الداشبورد بتقدر تبدلها. الأسماء من public/image/photo */
-export const SITE_PHOTOS = ["giza", "felucca", "philae", "nile", "limousine", "driver"] as const;
+export const SITE_PHOTOS = ["giza", "felucca", "philae", "nile", "limousine", "cairo"] as const;
 export type SitePhoto = (typeof SITE_PHOTOS)[number];
 
 /** بيانات الشركة، وبتتعدل من إعدادات الداشبورد */
