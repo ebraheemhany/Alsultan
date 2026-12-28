@@ -1,0 +1,54 @@
+/* مشاهد الداشبورد (components/admin/Scene.tsx)، بنفس سما وطريق الموقع. كل مشهد بيحدد --ground ارتفاع الطريق */
+.scene-sky {
+  position: absolute;
+  inset: 0 0 var(--ground);
+}
+.scene-day {
+  --p: 0;
+  background: linear-gradient(to bottom, #0c4653, #14606d 50%, #3d8389 82%, #b9b58c);
+}
+.scene-dusk {
+  --p: 0.55;
+  background: linear-gradient(to bottom, #0a2a33, #14525e 45%, #4d7470 70%, #d79a55 92%, #f3c983);
+}
+.scene-night {
+  --p: 1;
+  background: linear-gradient(to bottom, #061c23, #0a2a33 45%, #14505c 80%, #2f7078);
+}
+.scene-skyline {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-62%) scale(0.42);
+  transform-origin: 62% 100%;
+}
+.scene-ground {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--ground);
+  border-top: 2px solid #dcb46880;
+  background: linear-gradient(to bottom, #0b2c35, #061b21);
+}
+/* شرطات الطريق، وبتتحرك مع دخول العربية */
+.road {
+  height: 2px;
+  background: repeating-linear-gradient(90deg, #dcb468 0 14px, transparent 14px 26px);
+}
+.road-vertical {
+  width: 2px;
+  background: repeating-linear-gradient(#dcb46880 0 8px, transparent 8px 15px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene-sun {
+    animation: scene-sunrise 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .scene-car {
+    animation: scene-drive 1s cubic-bezier(0.15, 0.75, 0.25, 1) both;
+  }
+}
+@keyframes scene-sunrise {
+  from { transform: translateY(35%); opacity: 0; }
+}
+@keyframes scene-drive {
+  from { transform: translateX(7rem); opacity: 0; }
+}

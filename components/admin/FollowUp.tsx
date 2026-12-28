@@ -5,10 +5,10 @@ import { Check, CircleAlert } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa6";
 import { saveFollowUp, type Result } from "@/app/admin/actions";
 import { customerMessage, whatsappNumber, type CustomerMessage } from "@/lib/admin/customer";
-import { statusLabels } from "@/lib/admin/labels";
-import { BOOKING_STATUSES, type BookingFollowUp, type BookingStatus, type StoredBooking } from "@/lib/booking/stored";
+import { type BookingFollowUp, type BookingStatus, type StoredBooking } from "@/lib/booking/stored";
 import { whatsappLink } from "@/lib/site";
 import { Field, NumberField } from "./editor";
+import { StatusRoad } from "./StatusRoad";
 import { inputClass, Panel, primaryButton, quietButton } from "./ui";
 import { useUnsavedWarning } from "./useUnsavedWarning";
 
@@ -53,23 +53,7 @@ export function FollowUp({ record }: { record: StoredBooking }) {
           save(value);
         }}
       >
-        <div role="group" aria-label="حالة الحجز" className="grid grid-cols-2 gap-2">
-          {BOOKING_STATUSES.map((status) => (
-            <button
-              key={status}
-              type="button"
-              aria-pressed={value.status === status}
-              disabled={pending}
-              onClick={() => save({ ...value, status })}
-              className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-3 text-sm transition-colors first:col-span-2 ${
-                value.status === status ? "border-primary bg-primary/15 font-semibold text-brand" : "border-border hover:bg-muted"
-              }`}
-            >
-              {value.status === status && <Check className="h-4 w-4" />}
-              {statusLabels[status]}
-            </button>
-          ))}
-        </div>
+        <StatusRoad value={value.status} disabled={pending} onChange={(status) => save({ ...value, status })} />
         <NumberField label="السعر المتفق عليه (جنيه)" value={value.price} onChange={(price) => update({ price })} />
         <Field label="السائق والسيارة" hint="الاسم والهاتف ورقم اللوحة. تصل للعميل مع رسالة التأكيد.">
           <input value={value.driver} maxLength={200} onChange={(event) => update({ driver: event.target.value })} className={`${inputClass} h-11`} />

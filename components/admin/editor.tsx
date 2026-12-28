@@ -72,7 +72,7 @@ export function Editor<T extends object>({ initial, isNew, onSave, onSaved, loca
             setValue((current) => ({ ...current, ...patch }));
           })}
         </div>
-        <div className="sticky bottom-0 z-20 -mx-4 mt-6 border-t border-border bg-background/95 px-4 py-3 backdrop-blur-sm md:-mx-8 md:px-8">
+        <div className="sticky bottom-16 z-20 lg:bottom-0 -mx-4 mt-6 border-t border-border bg-background/95 px-4 py-3 backdrop-blur-sm md:-mx-8 md:px-8">
           <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
             <p role="status" className="me-auto flex min-w-0 items-center gap-2 text-sm">
               {error ? (

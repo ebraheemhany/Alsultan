@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { MapPin, Phone } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, MapPin, Phone } from "lucide-react";
 import { DeleteBooking } from "@/components/admin/DeleteBooking";
 import { FollowUp } from "@/components/admin/FollowUp";
-import { PageHeader, Panel, StatusBadge } from "@/components/admin/ui";
+import { Scene, SunCar } from "@/components/admin/Scene";
+import { Panel, StatusBadge } from "@/components/admin/ui";
+import { carFor } from "@/lib/admin/cars";
 import { tripTypeLabels } from "@/lib/admin/labels";
+import { skyAt } from "@/lib/admin/time";
 import { requireAdmin } from "@/lib/auth/session";
 import { getBooking, getBookingEvents } from "@/lib/booking/store";
 import { hasCoordinates, type Place } from "@/lib/booking/types";
@@ -28,11 +32,11 @@ export default async function BookingPage({ params }: { params: Promise<{ refere
   const record = await getBooking(reference);
   if (!record) notFound();
   const { booking } = record;
+  const sky = skyAt(booking.time);
   const events = await getBookingEvents(reference);
 
   const trip: [string, React.ReactNode][] = [
     ["نوع الرحلة", tripTypeLabels[booking.tripType]],
-    ["الموعد", `${formatDate(booking.date, "ar")}، ${formatTime(booking.time, "ar")}`],
     ["العودة", booking.roundTrip && `${formatDate(booking.returnDate, "ar")}، ${formatTime(booking.returnTime, "ar")}`],
     ["السيارة", record.vehicleName || "أي سيارة مناسبة"],
     ["الركاب", booking.passengers],
@@ -51,29 +55,43 @@ export default async function BookingPage({ params }: { params: Promise<{ refere
 
   return (
     <>
-      <PageHeader
-        back={{ href: "/admin/bookings", label: "كل الحجوزات" }}
-        title={
-          <span className="flex flex-wrap items-center gap-3">
-            {booking.name || "طلب من واتساب"}
-            <StatusBadge status={record.status} />
-          </span>
-        }
-        lead={
-          <span dir="ltr" className="font-medium tracking-wide select-all">
-            {reference}
-          </span>
-        }
-      >
+      <div className="mb-3 flex items-center justify-between gap-4">
+        <Link href="/admin/bookings" className="inline-flex items-center gap-1.5 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
+          <ArrowRight className="h-4 w-4" />
+          كل الحجوزات
+        </Link>
         <DeleteBooking reference={reference} />
-      </PageHeader>
+      </div>
+      <Scene sky={sky} className="mb-6 [--ground:4.5rem] md:[--ground:5rem]">
+        <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3 px-5 pt-6 md:px-9 md:pt-8">
+          <div>
+            <h1 className="flex flex-wrap items-center gap-3 text-3xl leading-snug md:text-4xl md:leading-snug">
+              {booking.name || "طلب من واتساب"}
+              <StatusBadge status={record.status} solid />
+            </h1>
+            <p dir="ltr" className="w-fit font-medium tracking-wide text-white/85 select-all">
+              {reference}
+            </p>
+          </div>
+          <p className="md:text-end">
+            <span className="block font-heading text-3xl leading-snug font-semibold text-gold md:text-4xl md:leading-snug">{formatTime(booking.time, "ar")}</span>
+            <span className="block text-white/90">{formatDate(booking.date, "ar")}</span>
+          </p>
+        </div>
+        <ol className="grid items-end gap-x-6 gap-y-4 px-5 pt-6 md:grid-cols-[1fr_minmax(0,22rem)_1fr] md:px-9 md:pt-2">
+          <Stop label="من" place={booking.pickup} />
+          <li aria-hidden="true" className="max-md:order-last">
+            <SunCar car={await carFor(booking)} sky={sky} className="mx-auto w-full max-w-64 translate-y-4 md:max-w-none md:translate-y-5" />
+          </li>
+          <Stop label="إلى" place={booking.dropoff} />
+        </ol>
+        <div className="flex h-(--ground) items-end justify-center">
+          <span aria-hidden="true" className="road mb-6 w-full" />
+        </div>
+      </Scene>
       <div className="grid items-start gap-5 lg:grid-cols-[1fr_22rem]">
         <div className="space-y-5">
           <Panel title="الرحلة">
-            <ol className="mb-6 space-y-4">
-              <Stop label="من" place={booking.pickup} />
-              <Stop label="إلى" place={booking.dropoff} />
-            </ol>
             <Details rows={trip} />
           </Panel>
           <Panel title="العميل">
@@ -125,16 +143,16 @@ function Details({ rows }: { rows: [string, React.ReactNode][] }) {
 
 function Stop({ label, place }: { label: string; place: Place | null }) {
   return (
-    <li className="flex gap-3">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-night text-xs font-semibold text-gold">{label}</span>
-      <span className="pt-1">
-        <span className="font-medium">{place?.address}</span>
+    <li className="flex gap-3 md:self-center">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold text-sm font-bold text-night">{label}</span>
+      <span className="min-w-0 rounded-xl bg-night/55 px-3.5 py-2.5 leading-relaxed">
+        <span className="line-clamp-3 font-medium">{place?.address}</span>
         {hasCoordinates(place) && (
           <a
             href={`https://maps.google.com/?q=${place.lat},${place.lng}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-1 flex w-fit items-center gap-1.5 text-sm font-semibold text-brand hover:underline"
+            className="mt-1 flex w-fit items-center gap-1.5 text-sm font-semibold text-gold hover:underline"
           >
             <MapPin className="h-3.5 w-3.5" />
             فتح على الخريطة

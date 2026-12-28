@@ -31,7 +31,7 @@ npm run build
 | مصادر الصور | `content/credits.ts` |
 | اللغات والعملات | `i18n/routing.ts` و `lib/languages.ts` و `lib/currency.ts` |
 | اللوجو | `components/layout/Brand.tsx` |
-| الألوان والحركات | `app/globals.css` |
+| الألوان والحركات | `app/globals.css`، ومشاهد لوحة التحكم في `app/admin/admin.css` |
 | الخطوط | `app/fonts.ts` |
 
 التصميم منقول من موقع مسار المنشور (masar-olive.vercel.app)، مش من الكود القديم في `Booking_front`.

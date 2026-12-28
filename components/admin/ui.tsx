@@ -26,7 +26,8 @@ export function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <header className="mb-6 md:mb-8">
+    <header className="relative mb-7 pb-5 md:mb-9">
+      <span aria-hidden="true" className="road absolute inset-x-0 bottom-0 opacity-70" />
       {back && (
         <Link
           href={back.href}
@@ -38,7 +39,7 @@ export function PageHeader({
       )}
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
         <div>
-          <h1 className="text-3xl leading-snug">{title}</h1>
+          <h1 className="text-3xl leading-snug md:text-4xl md:leading-snug">{title}</h1>
           {lead && <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">{lead}</p>}
         </div>
         {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
@@ -61,7 +62,7 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section className={`rounded-2xl border border-border bg-card p-5 md:p-6 ${className}`}>
+    <section className={`rounded-2xl bg-card p-5 shadow-[0_1px_2px_#0a2a3314,0_6px_20px_-8px_#0a2a3326] ring-1 ring-border md:p-6 dark:shadow-none ${className}`}>
       {title && (
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
@@ -84,14 +85,15 @@ const statusColors: Record<BookingStatus, string> = {
   cancelled: "bg-destructive/10 text-destructive",
 };
 
-export function StatusBadge({ status }: { status: BookingStatus }) {
+/** solid: فوق المشاهد الغامقة */
+export function StatusBadge({ status, solid = false }: { status: BookingStatus; solid?: boolean }) {
   return (
-    <span className={`inline-flex h-7 items-center rounded-full px-3 text-xs font-semibold whitespace-nowrap ${statusColors[status]}`}>
+    <span className={`inline-flex h-7 items-center rounded-full px-3 text-xs font-semibold font-sans whitespace-nowrap ${solid ? "bg-white text-night" : statusColors[status]}`}>
       {statusLabels[status]}
     </span>
   );
 }
 
 export function EmptyState({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-2xl border border-dashed border-border px-6 py-12 text-center text-muted-foreground">{children}</p>;
+  return <p className="rounded-2xl border-2 border-dashed border-gold/50 px-6 py-14 text-center text-muted-foreground">{children}</p>;
 }

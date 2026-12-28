@@ -98,7 +98,7 @@ export function TextsEditor({ locale, originals, overrides, arabic }: TextsEdito
           className={`${inputClass} h-12 ps-11`}
         />
       </label>
-      <div className="grid items-start gap-5 lg:grid-cols-[14rem_1fr]">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[14rem_1fr]">
         <nav aria-label="أقسام الموقع" className={`flex gap-1 max-lg:overflow-x-auto max-lg:pb-1 lg:sticky lg:top-6 lg:flex-col ${query ? "opacity-50" : ""}`}>
           {(Object.keys(sections) as Section[]).map((key) => (
             <button
@@ -150,7 +150,7 @@ export function TextsEditor({ locale, originals, overrides, arabic }: TextsEdito
           })}
         </div>
       </div>
-      <div className="sticky bottom-0 z-20 -mx-4 mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-border bg-background/95 px-4 py-3 backdrop-blur-sm md:-mx-8 md:px-8">
+      <div className="sticky bottom-16 z-20 lg:bottom-0 -mx-4 mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-border bg-background/95 px-4 py-3 backdrop-blur-sm md:-mx-8 md:px-8">
         <p role="status" className="me-auto text-sm">
           {result?.error ? (
             <span className="flex items-center gap-2 font-medium text-destructive">

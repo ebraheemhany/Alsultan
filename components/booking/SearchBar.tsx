@@ -8,6 +8,7 @@ import { useDrivingRoute } from "@/components/map/useDrivingRoute";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useRouter } from "@/i18n/navigation";
 import { readDraft, saveDraft, useDraftReady } from "@/lib/booking/draft";
+import { suggestedCar } from "@/lib/booking/suggestedCar";
 import { changeTripType, swapPlaces } from "@/lib/booking/tripType";
 import { emptyBooking, TRIP_TYPES, type BookingRequest, type TripType } from "@/lib/booking/types";
 import { airportPoints } from "@/lib/data/airports";
@@ -22,16 +23,6 @@ import { PlaceField } from "./PlaceField";
 import { TimeField } from "./TimeField";
 import { tripIcons } from "./TripPanel";
 import { VehicleSelect } from "./VehicleSelect";
-
-/** العربية اللي في المشهد لحد ما العميل يختار، من المقترح لنوع الرحلة */
-const suggestedCar: Record<TripType, string> = {
-  fromAirport: "mercedes-e200",
-  toAirport: "mercedes-e200",
-  city: "hyundai-tucson",
-  intercity: "chery-tiggo-8",
-  wedding: "wedding-limousine",
-  business: "mercedes-maybach",
-};
 
 interface SearchBarProps {
   vehicles: Vehicle[];

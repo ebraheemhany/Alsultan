@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { AdminProviders } from "@/components/admin/AdminProviders";
 import { fontVariables } from "../fonts";
 import "../globals.css";
+import "./admin.css";
 
 export const metadata: Metadata = {
   title: { default: "لوحة التحكم | السلطان ليموزين", template: "%s | لوحة التحكم" },

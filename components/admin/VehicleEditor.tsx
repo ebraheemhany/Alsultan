@@ -6,6 +6,7 @@ import { cutoutUrl } from "@/lib/admin/images";
 import { groupLabels } from "@/lib/admin/labels";
 import type { Vehicle, VehicleGroup } from "@/lib/data/fleet";
 import { Choices, Editor, emptyText, ImageField, NumberField, TextField, Toggle } from "./editor";
+import { Showroom } from "./Showroom";
 import { SlugField } from "./SlugField";
 import { Panel } from "./ui";
 
@@ -76,7 +77,17 @@ export function VehicleEditor({
             </Panel>
           </div>
           <div className="space-y-5">
-            <Panel>
+            <Panel title="شكلها في الموقع">
+              <Showroom image={cutoutUrl(value, hasOriginal)} category={value.category.ar} name={value.name.ar} dimmed={!value.published} />
+              <p className="my-4 text-sm text-muted-foreground">
+                {value.priceFrom ? (
+                  <>
+                    يبدأ من <span className="font-bold text-foreground">{value.priceFrom.toLocaleString("en-US")} جنيه</span>
+                  </>
+                ) : (
+                  "السعر حسب تفاصيل الرحلة"
+                )}
+              </p>
               <Toggle label="ظاهرة في الموقع" checked={value.published} onChange={(published) => update({ published })} />
             </Panel>
             <Panel title="الصور" className="space-y-6">

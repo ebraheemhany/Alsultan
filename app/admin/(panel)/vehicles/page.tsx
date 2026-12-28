@@ -25,12 +25,13 @@ export default async function VehiclesPage() {
       </PageHeader>
       <ItemList
         collection="vehicles"
-        contain
+        look="showroom"
         rows={items.map(({ slug, published, data }) => ({
           slug,
           published,
           name: data.name.ar,
-          detail: `${groupLabels[data.group]} · ${data.category.ar}`,
+          detail: data.category.ar,
+          group: groupLabels[data.group],
           value: data.priceFrom ? `من ${data.priceFrom.toLocaleString("en-US")} جنيه` : "من غير سعر",
           image: cutoutUrl(data, originals.has(slug)),
           url: `/fleet/${slug}`,

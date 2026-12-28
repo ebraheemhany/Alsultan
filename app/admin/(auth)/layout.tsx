@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Scene, SunCar } from "@/components/admin/Scene";
 import { SEAL } from "@/components/layout/Brand";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -10,20 +11,12 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           {children}
         </div>
       </div>
-      <div aria-hidden="true" className="relative hidden overflow-hidden bg-linear-to-b from-night to-[#14606d] lg:block">
-        <div className="absolute inset-x-0 bottom-0 h-[22%] bg-[#061b21]">
-          <div className="mt-[8%] border-t-2 border-dashed border-gold/60" />
+      <Scene sky="dusk" className="hidden rounded-none! [--ground:15vh] lg:flex lg:flex-col lg:justify-end">
+        <SunCar car={{ src: "/image/cutout/mercedes-maybach.webp", facesRight: false }} sky="dusk" className="mx-auto w-[82%] max-w-3xl translate-y-8" />
+        <div className="flex h-(--ground) items-center">
+          <span aria-hidden="true" className="road mt-6 w-full" />
         </div>
-        <span className="absolute bottom-[22%] left-1/2 aspect-square w-[62%] -translate-x-1/2 translate-y-[22%] rounded-full bg-linear-to-b from-[#ffe2a6] to-gold" />
-        <Image
-          src="/image/cutout/mercedes-maybach.webp"
-          alt=""
-          width={1280}
-          height={751}
-          loading="eager"
-          className="absolute bottom-[7%] left-1/2 h-auto w-[86%] max-w-3xl -translate-x-1/2"
-        />
-      </div>
+      </Scene>
     </main>
   );
 }

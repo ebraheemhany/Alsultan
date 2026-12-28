@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
 import { Download, Search, X } from "lucide-react";
-import { BookingList } from "@/components/admin/BookingRow";
+import { TicketList } from "@/components/admin/Ticket";
 import { EmptyState, inputClass, PageHeader, quietButton } from "@/components/admin/ui";
 import { filterQuery, readFilter, type SearchParams } from "@/lib/admin/filter";
 import { periodLabels, statusLabels } from "@/lib/admin/labels";
@@ -46,11 +46,11 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
           defaultValue={filter.search}
           aria-label="بحث في الحجوزات"
           placeholder="ابحث بالاسم أو الهاتف أو رقم الحجز أو العنوان"
-          className={`${inputClass} h-12 ps-11`}
+          className={`${inputClass} h-13 rounded-full! ps-11`}
         />
       </Form>
 
-      <nav aria-label="حالة الحجز" className="mt-5 flex gap-1 overflow-x-auto border-b border-border [scrollbar-width:none]">
+      <nav aria-label="حالة الحجز" className="mt-5 flex gap-1 overflow-x-auto rounded-full bg-night p-1.5 text-white [scrollbar-width:none] dark:bg-card">
         {[undefined, ...BOOKING_STATUSES].map((status) => {
           const active = filter.status === status;
           return (
@@ -58,17 +58,17 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
               key={status ?? "all"}
               href={`/admin/bookings${filterQuery({ ...filter, status })}`}
               aria-current={active ? "page" : undefined}
-              className={`-mb-px flex h-11 shrink-0 items-center gap-2 border-b-2 px-3 text-sm font-medium transition-colors ${
-                active ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+              className={`flex h-11 shrink-0 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors md:flex-1 ${
+                active ? "bg-gold text-night" : "text-white/80 hover:bg-white/10 hover:text-white"
               }`}
             >
               {status ? statusLabels[status] : "الكل"}
-              <span className="text-xs text-muted-foreground tabular-nums">{status ? counts[status] : all}</span>
+              <span className="text-xs opacity-75 tabular-nums">{status ? counts[status] : all}</span>
             </Link>
           );
         })}
       </nav>
-      <div className="my-4 flex flex-wrap items-center gap-2">
+      <div className="mt-4 mb-6 flex flex-wrap items-center gap-2">
         {BOOKING_PERIODS.map((period) => {
           const active = filter.period === period;
           return (
@@ -88,7 +88,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
       </div>
 
       {records.length > 0 ? (
-        <BookingList records={records} />
+        <TicketList records={records} />
       ) : (
         <EmptyState>
           {filtered ? (
